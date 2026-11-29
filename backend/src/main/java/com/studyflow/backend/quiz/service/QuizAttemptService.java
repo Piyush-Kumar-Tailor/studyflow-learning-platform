@@ -215,13 +215,11 @@ public class QuizAttemptService {
          */
         for (SubmitQuizRequest.AnswerRequest submitted : submittedAnswers) {
 
-            if (submitted == null
-                    || submitted.questionId() == null
-                    || submitted.selectedOptionId() == null) {
+            if (submitted == null || submitted.questionId() == null) {
 
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Every answer must contain a question ID and option ID");
+                        "Every answer must contain a question ID");
             }
 
             Long questionId = submitted.questionId();
@@ -242,16 +240,19 @@ public class QuizAttemptService {
                                 + questionId);
             }
 
-            QuizOption selectedOption = optionRepository
-                    .findByIdAndQuestionId(
-                            submitted.selectedOptionId(),
-                            questionId)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.BAD_REQUEST,
-                            "Selected option does not belong to question ID: "
-                                    + questionId));
+            if (submitted.selectedOptionId() != null) {
 
-            selectedOptions.put(questionId, selectedOption);
+                QuizOption selectedOption = optionRepository
+                        .findByIdAndQuestionId(
+                                submitted.selectedOptionId(),
+                                questionId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Selected option does not belong to question ID: "
+                                        + questionId));
+
+                selectedOptions.put(questionId, selectedOption);
+            }
         }
 
         BigDecimal score = BigDecimal.ZERO;
@@ -267,7 +268,8 @@ public class QuizAttemptService {
             BigDecimal questionMarks =
                     BigDecimal.valueOf(question.getMarks());
 
-            boolean correct = selectedOption.isCorrect();
+            boolean correct = selectedOption != null
+                    && selectedOption.isCorrect();
 
             BigDecimal marksAwarded = correct
                     ? questionMarks
@@ -328,7 +330,7 @@ public class QuizAttemptService {
                         "Quiz Result Available",
                         notificationMessage,
                         "QUIZ_RESULT",
-                        attempt.getId()
+                        quiz.getId()
                 )
         );
 
@@ -374,20 +376,32 @@ public class QuizAttemptService {
 
         List<QuizResultResponse.AnswerResult> answerResults =
                 answers.stream()
-                        .map(answer -> new QuizResultResponse.AnswerResult(
-                                answer.getQuestion().getId(),
-                                answer.getQuestion().getQuestionText(),
-                                answer.getSelectedOption() != null
-                                        ? answer.getSelectedOption().getId()
-                                        : null,
-                                answer.getSelectedOption() != null
-                                        ? answer.getSelectedOption()
-                                        .getOptionText()
-                                        : null,
-                                answer.isCorrect(),
-                                answer.getMarksAwarded(),
-                                answer.getQuestion().getMarks()
-                        ))
+                        .map(answer -> {
+                            Long questionId = answer.getQuestion().getId();
+
+                            String correctOptionText = optionRepository
+                                    .findFirstByQuestionIdAndCorrectTrue(questionId)
+                                    .map(QuizOption::getOptionText)
+                                    .orElseThrow(() -> new IllegalStateException(
+                                            "Correct option not found for question ID: "
+                                                    + questionId
+                                    ));
+
+                            return new QuizResultResponse.AnswerResult(
+                                    questionId,
+                                    answer.getQuestion().getQuestionText(),
+                                    answer.getSelectedOption() != null
+                                            ? answer.getSelectedOption().getId()
+                                            : null,
+                                    answer.getSelectedOption() != null
+                                            ? answer.getSelectedOption().getOptionText()
+                                            : null,
+                                    correctOptionText,
+                                    answer.isCorrect(),
+                                    answer.getMarksAwarded(),
+                                    answer.getQuestion().getMarks()
+                            );
+                        })
                         .toList();
 
         return new QuizResultResponse(

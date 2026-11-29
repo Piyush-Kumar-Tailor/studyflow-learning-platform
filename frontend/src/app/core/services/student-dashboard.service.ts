@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { StudentLearningAnalytics } from '../models/student-quiz-analytics.model'; 
 
 import { StudentDashboardResponse } from '../models/dashboard.models';
+import { StudentQuizAnalytics } from '../models/student-quiz-analytics.model';
 
 @Injectable({
   providedIn: 'root'
@@ -17,4 +19,16 @@ export class StudentDashboardService {
       `${this.apiUrl}/me/dashboard`
     );
   }
+
+  getQuizAnalytics(): Observable<StudentQuizAnalytics> {
+    return this.http.get<StudentQuizAnalytics>(
+      `${this.apiUrl}/me/dashboard/quiz-analytics`
+    );
+  }
+
+  getLearningAnalytics(): Observable<StudentLearningAnalytics> {
+  return this.http.get<StudentLearningAnalytics>(
+    `${this.apiUrl}/me/dashboard/learning-analytics`
+  );
+}
 }

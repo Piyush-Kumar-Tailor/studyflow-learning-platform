@@ -6,8 +6,11 @@ import {
   EnrollmentResponse,
   LectureProgressResponse,
   CourseProgressResponse,
-  UpdateLectureProgressRequest
+  UpdateLectureProgressRequest,
+  RecordLearningActivityRequest
 } from '../models/enrollment.models';
+
+
 
 @Injectable({
   providedIn: 'root'
@@ -42,6 +45,20 @@ export class EnrollmentProgressService {
       `${this.apiUrl}/me/enrollments/${enrollmentId}/progress`
     );
   }
+
+
+  // Record actual lecture watching time
+  recordLearningActivity(
+    enrollmentId: number,
+    lectureId: number,
+    request: RecordLearningActivityRequest
+  ): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/me/enrollments/${enrollmentId}/lectures/${lectureId}/activity`,
+      request
+    );
+  }
+
 
   // Update lecture progress
   updateLectureProgress(

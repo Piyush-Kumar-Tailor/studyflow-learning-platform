@@ -9,6 +9,11 @@ import com.studyflow.backend.enrollment.repository.CourseEnrollmentRepository;
 import com.studyflow.backend.enrollment.repository.LectureProgressRepository;
 import com.studyflow.backend.curriculum.repository.LectureRepository;
 import com.studyflow.backend.enrollment.service.LectureProgressService;
+import com.studyflow.backend.dashboard.dto.StudentQuizAnalyticsResponse;
+import com.studyflow.backend.quiz.entity.QuizAttempt;
+import com.studyflow.backend.quiz.enums.QuizAttemptStatus;
+import com.studyflow.backend.quiz.repository.QuizAttemptRepository;
+import java.math.BigDecimal;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,17 +30,20 @@ public class StudentDashboardService {
     private final LectureProgressRepository progressRepository;
     private final LectureRepository lectureRepository;
     private final LectureProgressService lectureProgressService;
+    private final QuizAttemptRepository quizAttemptRepository;
 
     public StudentDashboardService(
             CourseEnrollmentRepository enrollmentRepository,
             LectureProgressRepository progressRepository,
             LectureRepository lectureRepository,
-            LectureProgressService lectureProgressService
+            LectureProgressService lectureProgressService,
+            QuizAttemptRepository quizAttemptRepository
     ) {
         this.enrollmentRepository = enrollmentRepository;
         this.progressRepository = progressRepository;
         this.lectureRepository = lectureRepository;
         this.lectureProgressService = lectureProgressService;
+        this.quizAttemptRepository  = quizAttemptRepository;
     }
 
     public StudentDashboardResponse getDashboard(Long userId) {
@@ -130,6 +138,62 @@ public class StudentDashboardService {
                 totalLecturesCompleted,
                 recentCourses,
                 continueLearning
+        );
+    }
+
+    public StudentQuizAnalyticsResponse getQuizAnalytics(Long userId) {
+
+        QuizAttemptStatus status = QuizAttemptStatus.SUBMITTED;
+
+        long totalAttempts =
+                quizAttemptRepository.countByUserIdAndStatus(userId, status);
+
+        long passedAttempts =
+                quizAttemptRepository.countByUserIdAndStatusAndPassedTrue(
+                        userId, status
+                );
+
+        long failedAttempts = totalAttempts - passedAttempts;
+
+        double passRate = totalAttempts == 0
+                ? 0.0
+                : Math.round(passedAttempts * 10000.0 / totalAttempts) / 100.0;
+
+        BigDecimal averagePercentage =
+                quizAttemptRepository.findAveragePercentageByUserIdAndStatus(
+                        userId, status
+                );
+
+        List<StudentQuizAnalyticsResponse.RecentQuizAttempt> recentAttempts =
+                quizAttemptRepository
+                        .findByUserIdAndStatusOrderBySubmittedAtDesc(
+                                userId,
+                                status,
+                                PageRequest.of(0, 5)
+                        )
+                        .stream()
+                        .map(attempt ->
+                                new StudentQuizAnalyticsResponse.RecentQuizAttempt(
+                                        attempt.getId(),
+                                        attempt.getQuiz().getId(),
+                                        attempt.getQuiz().getTitle(),
+                                        attempt.getScore(),
+                                        attempt.getTotalMarks(),
+                                        attempt.getPercentage(),
+                                        attempt.isPassed(),
+                                        attempt.getStatus(),
+                                        attempt.getSubmittedAt()
+                                )
+                        )
+                        .toList();
+
+        return new StudentQuizAnalyticsResponse(
+                totalAttempts,
+                passedAttempts,
+                failedAttempts,
+                passRate,
+                averagePercentage,
+                recentAttempts
         );
     }
 }

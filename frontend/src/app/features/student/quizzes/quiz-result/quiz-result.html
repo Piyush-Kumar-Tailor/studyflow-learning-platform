@@ -1,0 +1,378 @@
+<div class="result-page space-y-8">
+
+    @if (loading()) {
+    <section class="loading-panel">
+        <div class="loading-orbit">
+            <div class="loading-core">✦</div>
+        </div>
+        <h2>Preparing your achievement...</h2>
+        <p>Your learning journey deserves a moment.</p>
+    </section>
+    }
+
+    @else if (errorMessage()) {
+    <section class="error-panel">
+        <div class="error-icon">⚠️</div>
+        <h2>We couldn't load your result</h2>
+        <p>{{ errorMessage() }}</p>
+        <button class="primary-action" (click)="retryLoading()">
+            Try Again <span>↻</span>
+        </button>
+    </section>
+    }
+
+    @else if (result(); as quizResult) {
+
+    <!-- Decorative background -->
+    <div class="result-hero" [class.hero-passed]="quizResult.passed" [class.hero-failed]="!quizResult.passed">
+
+        <div class="hero-orb orb-one"></div>
+        <div class="hero-orb orb-two"></div>
+        <div class="hero-orb orb-three"></div>
+
+        @if (quizResult.passed) {
+        <div class="celebration-particles" aria-hidden="true">
+            <span>✦</span>
+            <span>✧</span>
+            <span>★</span>
+            <span>✦</span>
+            <span>✧</span>
+            <span>★</span>
+        </div>
+        }
+
+        <div class="hero-content">
+
+            <a routerLink="/student/quizzes" class="back-link">
+                <span>←</span> My Quiz Attempts
+            </a>
+
+            <div class="achievement-label">
+                <span class="achievement-dot"></span>
+                YOUR LEARNING ACHIEVEMENT
+            </div>
+
+            <!-- Trophy -->
+            <div class="trophy-stage">
+                <div class="trophy-glow"></div>
+                <div class="trophy-platform"></div>
+
+                <div class="trophy">
+                    @if (quizResult.passed) {
+                    <span>🏆</span>
+                    } @else {
+                    <span>🌱</span>
+                    }
+                </div>
+
+                <span class="floating-star star-one">✦</span>
+                <span class="floating-star star-two">✧</span>
+                <span class="floating-star star-three">★</span>
+            </div>
+
+            @if (quizResult.passed) {
+            <p class="hero-eyebrow">EXCELLENT WORK!</p>
+            <h1 class="hero-title">
+                You did it!
+                <span class="gradient-text">Champion.</span>
+            </h1>
+            <p class="hero-description">
+                Every correct answer is a step forward.
+                Keep that brilliant momentum going!
+            </p>
+            } @else {
+            <p class="hero-eyebrow">EVERY STEP COUNTS</p>
+            <h1 class="hero-title">
+                Progress over
+                <span class="gradient-text">perfection.</span>
+            </h1>
+            <p class="hero-description">
+                Every attempt makes you stronger.
+                Learn from this one and come back even better!
+            </p>
+            }
+
+            <div class="hero-quiz-name">
+                <span>📝</span>
+                {{ quizResult.quizTitle }}
+            </div>
+
+            <!-- Score Ring -->
+            <div class="score-ring-wrap">
+                <div class="score-ring" [style.--score]="quizResult.percentage + '%'">
+
+                    <div class="score-ring-inner">
+                        <span class="score-number">
+                            {{ quizResult.percentage | number:'1.0-1' }}%
+                        </span>
+                        <span class="score-caption">YOUR SCORE</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-score">
+                <strong>{{ quizResult.score }}</strong>
+                <span>/ {{ quizResult.totalMarks }} marks</span>
+            </div>
+
+            <div class="result-status" [class.status-passed]="quizResult.passed"
+                [class.status-failed]="!quizResult.passed">
+                <span>{{ quizResult.passed ? '✓' : '↗' }}</span>
+                {{ quizResult.passed ? 'QUIZ PASSED' : 'KEEP IMPROVING' }}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Performance overview -->
+    <section class="space-y-5">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">THE NUMBERS</span>
+                <h2>Your Performance</h2>
+                <p>Here's how you performed in this challenge.</p>
+            </div>
+            <div class="section-decoration">✧</div>
+        </div>
+
+        <div class="performance-grid">
+
+            <article class="performance-card card-correct">
+                <div class="performance-icon">✓</div>
+                <div class="performance-value">{{ correctAnswersCount }}</div>
+                <div class="performance-title">Correct Answers</div>
+                <div class="performance-note">Brilliantly solved!</div>
+            </article>
+
+            <article class="performance-card card-incorrect">
+                <div class="performance-icon">✕</div>
+                <div class="performance-value">{{ incorrectAnswersCount }}</div>
+                <div class="performance-title">Incorrect Answers</div>
+                <div class="performance-note">Room to improve</div>
+            </article>
+
+            <article class="performance-card card-total">
+                <div class="performance-icon">☷</div>
+                <div class="performance-value">{{ quizResult.answers.length }}</div>
+                <div class="performance-title">Total Questions</div>
+                <div class="performance-note">Your challenge</div>
+            </article>
+
+            <article class="performance-card card-target">
+                <div class="performance-icon">◎</div>
+                <div class="performance-value">{{ quizResult.passingPercentage }}%</div>
+                <div class="performance-title">Passing Target</div>
+                <div class="performance-note">Required percentage</div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Score comparison -->
+    <section class="insight-panel">
+        <div class="insight-top">
+            <div>
+                <span class="section-kicker">PERFORMANCE INSIGHT</span>
+                <h2>Your score vs passing target</h2>
+            </div>
+            <span class="insight-icon">📊</span>
+        </div>
+
+        <div class="comparison-row">
+            <span>Your score</span>
+            <strong>{{ quizResult.percentage | number:'1.0-1' }}%</strong>
+        </div>
+
+        <div class="comparison-track">
+            <div class="comparison-fill" [style.width.%]="quizResult.percentage">
+            </div>
+            <div class="passing-marker" [style.left.%]="quizResult.passingPercentage">
+            </div>
+        </div>
+
+        <div class="comparison-legend">
+            <span>
+                <i class="legend-dot score-dot"></i>
+                Your performance
+            </span>
+            <span>
+                <i class="legend-dot target-dot"></i>
+                Passing target: {{ quizResult.passingPercentage }}%
+            </span>
+        </div>
+
+        <div class="insight-message">
+            @if (quizResult.passed) {
+            <span>🎉</span>
+            You reached the passing target. Keep challenging yourself!
+            } @else {
+            <span>💡</span>
+            You need {{ (quizResult.passingPercentage - quizResult.percentage) | number:'1.0-1' }} more percentage
+            points to reach the passing target.
+            }
+        </div>
+    </section>
+
+    <!-- Attempt details -->
+    <section class="details-panel">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">YOUR ACTIVITY</span>
+                <h2>Attempt Details</h2>
+            </div>
+            <div class="details-icon">🕒</div>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-icon">🔖</span>
+                <div>
+                    <p>Attempt ID</p>
+                    <strong>#{{ quizResult.attemptId }}</strong>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-icon">📚</span>
+                <div>
+                    <p>Quiz ID</p>
+                    <strong>#{{ quizResult.quizId }}</strong>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-icon">🚀</span>
+                <div>
+                    <p>Started At</p>
+                    <strong>{{ quizResult.startedAt | date:'medium' }}</strong>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-icon">🏁</span>
+                <div>
+                    <p>Submitted At</p>
+                    <strong>{{ quizResult.submittedAt | date:'medium' }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Answer review -->
+    <section class="space-y-5">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">LEARN FROM EVERY QUESTION</span>
+                <h2>Answer Breakdown</h2>
+                <p>Understand your performance, one question at a time.</p>
+            </div>
+            <div class="section-decoration">✦</div>
+        </div>
+
+        @for (answer of quizResult.answers; track answer.questionId; let i = $index) {
+
+        <article class="answer-card" [class.answer-correct]="answer.correct" [class.answer-incorrect]="!answer.correct"
+            [style.animation-delay]="(i * 80) + 'ms'">
+
+            <div class="answer-card-top">
+
+                <div class="question-number">
+                    <span>{{ (i + 1).toString().padStart(2, '0') }}</span>
+                    QUESTION
+                </div>
+
+                <span class="answer-status" [class.answer-status-correct]="answer.correct"
+                    [class.answer-status-incorrect]="!answer.correct">
+                    {{ answer.correct ? '✓ Correct' : '✕ Incorrect' }}
+                </span>
+
+            </div>
+
+            <h3 class="question-text">
+                {{ answer.questionText }}
+            </h3>
+
+            <!-- Your selected answer -->
+            <div class="your-answer-box">
+                <div class="answer-box-heading">
+                    <span>YOUR ANSWER</span>
+                    <span>{{ answer.correct ? '🎯' : '💭' }}</span>
+                </div>
+
+                <p>{{ answer.selectedOptionText || 'No answer recorded' }}</p>
+            </div>
+
+            <!-- Correct answer -->
+            <div class="your-answer-box">
+                <div class="answer-box-heading">
+                    <span>CORRECT ANSWER</span>
+                    <span>✓</span>
+                </div>
+
+                <p>{{ answer.correctOptionText }}</p>
+            </div>
+
+            <div class="answer-card-footer">
+                <div>
+                    <span class="marks-label">MARKS EARNED</span>
+                    <strong>{{ answer.marksAwarded }} / {{ answer.questionMarks }}</strong>
+                </div>
+
+                <div class="marks-progress">
+                    <div class="marks-progress-fill" [style.width.%]="answer.questionMarks > 0
+                  ? (answer.marksAwarded / answer.questionMarks) * 100
+                  : 0">
+                    </div>
+                </div>
+            </div>
+
+        </article>
+
+        } @empty {
+        <div class="empty-answers">
+            <span>📖</span>
+            <h3>No answer details available</h3>
+            <p>There are no recorded answers for this attempt.</p>
+        </div>
+        }
+
+    </section>
+
+    <!-- Final motivation -->
+    <section class="final-motivation" [class.motivation-passed]="quizResult.passed">
+
+        <div class="motivation-symbol">
+            {{ quizResult.passed ? '🌟' : '🚀' }}
+        </div>
+
+        <h2>
+            {{ quizResult.passed ? 'Keep shining!' : 'Your next attempt can be better!' }}
+        </h2>
+
+        <p>
+            {{ quizResult.passed
+            ? 'Celebrate your progress. Every new challenge is another opportunity to grow.'
+            : 'Review your answers, strengthen your concepts, and never stop learning.' }}
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3">
+
+            <a [routerLink]="['/student/quizzes', quizResult.quizId]" class="primary-action">
+                ↻ Retake Quiz
+            </a>
+
+            <a routerLink="/student/quizzes" class="inline-flex items-center justify-center gap-2 rounded-xl
+           border border-border px-5 py-3 text-sm font-bold
+           transition hover:bg-surface-secondary">
+                My Quiz Attempts →
+            </a>
+
+        </div>
+
+    </section>
+
+    }
+
+</div>

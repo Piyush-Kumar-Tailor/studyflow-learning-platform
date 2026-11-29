@@ -46,6 +46,7 @@ public class LectureProgressService {
     // UPDATE LECTURE PROGRESS
     // =========================================================
 
+
     @Transactional
     public LectureProgressResponse updateProgress(
             Long userId,
@@ -57,13 +58,6 @@ public class LectureProgressService {
                 enrollmentId,
                 userId
         );
-
-        if (enrollment.getStatus() != EnrollmentStatus.IN_PROGRESS) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Lecture progress can only be updated for active enrollments"
-            );
-        }
 
         Lecture lecture = lectureRepository.findById(lectureId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -90,6 +84,32 @@ public class LectureProgressService {
             );
         }
 
+        LectureProgress progress = progressRepository
+                .findByEnrollmentIdAndLectureId(
+                        enrollmentId,
+                        lectureId
+                )
+                .orElseGet(() -> new LectureProgress(enrollment, lecture));
+
+        boolean isCompletedRequest = Boolean.TRUE.equals(request.completed());
+
+        // Completed enrollments can only be reopened by reversing
+        // an already-completed lecture.
+        if (enrollment.getStatus() == EnrollmentStatus.COMPLETED) {
+            if (isCompletedRequest
+                    || progress.getStatus() != LectureProgressStatus.COMPLETED) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "This enrollment is completed. Mark a completed lecture as incomplete to resume it."
+                );
+            }
+        } else if (enrollment.getStatus() != EnrollmentStatus.IN_PROGRESS) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Lecture progress can only be updated for active enrollments"
+            );
+        }
+
         Integer duration = lecture.getDurationSeconds();
         int position = request.lastPositionSeconds();
 
@@ -100,21 +120,9 @@ public class LectureProgressService {
             );
         }
 
-        LectureProgress progress = progressRepository
-                .findByEnrollmentIdAndLectureId(
-                        enrollmentId,
-                        lectureId
-                )
-                .orElseGet(() -> new LectureProgress(enrollment, lecture));
-
-        // Completed lectures remain completed.
-        if (progress.getStatus() == LectureProgressStatus.COMPLETED) {
-            return LectureProgressResponse.from(progress);
-        }
-
         progress.setLastPositionSeconds(position);
 
-        if (Boolean.TRUE.equals(request.completed())) {
+        if (isCompletedRequest) {
             progress.setStatus(LectureProgressStatus.COMPLETED);
             progress.setCompletedAt(LocalDateTime.now());
 
@@ -137,6 +145,7 @@ public class LectureProgressService {
 
         return LectureProgressResponse.from(saved);
     }
+
 
     // =========================================================
     // GET COURSE PROGRESS SUMMARY
@@ -251,6 +260,7 @@ public class LectureProgressService {
     // AUTOMATIC ENROLLMENT COMPLETION
     // =========================================================
 
+
     private void updateEnrollmentCompletion(
             CourseEnrollment enrollment
     ) {
@@ -261,6 +271,11 @@ public class LectureProgressService {
 
         // Do not complete courses that have no published lectures.
         if (totalLectures == 0) {
+            if (enrollment.getStatus() == EnrollmentStatus.COMPLETED) {
+                enrollment.setStatus(EnrollmentStatus.IN_PROGRESS);
+                enrollment.setCompletedAt(null);
+                enrollmentRepository.save(enrollment);
+            }
             return;
         }
 
@@ -272,10 +287,18 @@ public class LectureProgressService {
 
         if (completedLectures >= totalLectures) {
             enrollment.setStatus(EnrollmentStatus.COMPLETED);
-            enrollment.setCompletedAt(LocalDateTime.now());
-            enrollmentRepository.save(enrollment);
+
+            if (enrollment.getCompletedAt() == null) {
+                enrollment.setCompletedAt(LocalDateTime.now());
+            }
+        } else {
+            enrollment.setStatus(EnrollmentStatus.IN_PROGRESS);
+            enrollment.setCompletedAt(null);
         }
+
+        enrollmentRepository.save(enrollment);
     }
+
 
     // =========================================================
     // VALIDATE ENROLLMENT OWNERSHIP

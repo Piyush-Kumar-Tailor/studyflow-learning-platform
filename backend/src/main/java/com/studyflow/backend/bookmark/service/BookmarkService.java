@@ -105,33 +105,41 @@ public class BookmarkService {
     // 4. MAP ENTITY TO RESPONSE DTO
     // --------------------------------------------------
 
+
     private LectureBookmarkResponse toResponse(
             LectureBookmark bookmark) {
 
         Lecture lecture = bookmark.getLecture();
 
-        String moduleTitle = lecture.getModule() != null
-                ? lecture.getModule().getTitle()
-                : null;
-
+        String moduleTitle = null;
         String courseTitle = null;
+        Long courseId = null;
 
-        if (lecture.getModule() != null
-                && lecture.getModule().getCourse() != null) {
+        if (lecture.getModule() != null) {
+            moduleTitle = lecture.getModule().getTitle();
 
-            courseTitle = lecture.getModule()
-                    .getCourse()
-                    .getTitle();
+            if (lecture.getModule().getCourse() != null) {
+                courseId = lecture.getModule()
+                        .getCourse()
+                        .getId();
+
+                courseTitle = lecture.getModule()
+                        .getCourse()
+                        .getTitle();
+            }
         }
 
         return new LectureBookmarkResponse(
                 bookmark.getId(),
                 lecture.getId(),
                 lecture.getTitle(),
+                courseId,
                 courseTitle,
                 moduleTitle,
                 lecture.getYoutubeVideoId(),
+                lecture.getDurationSeconds(),
                 bookmark.getCreatedAt()
         );
     }
+
 }

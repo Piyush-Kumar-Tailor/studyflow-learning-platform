@@ -98,4 +98,36 @@ public interface QuizAttemptRepository
             QuizAttemptStatus status,
             Pageable pageable
     );
+    // Count submitted quiz attempts for a student.
+    long countByUserIdAndStatus(
+            Long userId,
+            QuizAttemptStatus status
+    );
+
+    // Count passed quiz attempts for a student.
+    long countByUserIdAndStatusAndPassedTrue(
+            Long userId,
+            QuizAttemptStatus status
+    );
+
+    // Calculate average quiz percentage for a student.
+    @Query("""
+    SELECT COALESCE(AVG(a.percentage), 0)
+    FROM QuizAttempt a
+    WHERE a.user.id = :userId
+    AND a.status = :status
+    """)
+    BigDecimal findAveragePercentageByUserIdAndStatus(
+            @org.springframework.data.repository.query.Param("userId")
+            Long userId,
+            @org.springframework.data.repository.query.Param("status")
+            QuizAttemptStatus status
+    );
+
+    // Retrieve recent submitted attempts for a student.
+    List<QuizAttempt> findByUserIdAndStatusOrderBySubmittedAtDesc(
+            Long userId,
+            QuizAttemptStatus status,
+            Pageable pageable
+    );
 }

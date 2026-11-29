@@ -1,21 +1,26 @@
 <div class="space-y-8">
 
   <!-- WELCOME HERO -->
-  <section class="relative isolate overflow-hidden rounded-[30px] bg-[#283545] p-7 text-white shadow-2xl shadow-indigo-900/15 sm:p-10 lg:p-12">
+  <section
+    class="relative isolate overflow-hidden rounded-[30px] bg-[#283545] p-7 text-white shadow-2xl shadow-indigo-900/15 sm:p-10 lg:p-12">
 
     <div class="pointer-events-none absolute inset-0 -z-10 opacity-[0.08]"
       style="background-image: radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0); background-size: 22px 22px;">
     </div>
 
-    <div class="pointer-events-none absolute -right-20 -top-32 -z-10 size-80 rounded-full border-[55px] border-white/10"></div>
+    <div
+      class="pointer-events-none absolute -right-20 -top-32 -z-10 size-80 rounded-full border-[55px] border-white/10">
+    </div>
 
-    <div class="pointer-events-none absolute -bottom-32 right-20 -z-10 size-72 rounded-full bg-[#38C9A9]/25 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 right-20 -z-10 size-72 rounded-full bg-[#38C9A9]/25 blur-3xl">
+    </div>
 
     <div class="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
 
       <div class="max-w-2xl">
 
-        <div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
+        <div
+          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
           <span class="size-2 rounded-full bg-emerald-300"></span>
           <span class="text-[11px] font-semibold tracking-[0.14em]">
             YOUR PERSONAL LEARNING SPACE
@@ -49,7 +54,8 @@
 
         </div>
 
-        <div class="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/15 pt-6 text-xs font-medium text-white/80">
+        <div
+          class="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/15 pt-6 text-xs font-medium text-white/80">
           <span>✓ Learn at your pace</span>
           <span>✓ Track your progress</span>
           <span>✓ Build better habits</span>
@@ -58,18 +64,22 @@
       </div>
 
       <div class="relative hidden lg:flex lg:justify-center">
-        <div class="flex size-56 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-sm">
-          <div class="flex size-40 flex-col items-center justify-center rounded-full border border-white/25 bg-white/10 shadow-inner">
+        <div
+          class="flex size-56 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-sm">
+          <div
+            class="flex size-40 flex-col items-center justify-center rounded-full border border-white/25 bg-white/10 shadow-inner">
             <span class="text-6xl">🎓</span>
             <span class="mt-2 text-xs font-bold tracking-[0.2em]">STUDYFLOW</span>
           </div>
         </div>
 
-        <div class="absolute -left-6 top-6 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md">
+        <div
+          class="absolute -left-6 top-6 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md">
           📘 Courses
         </div>
 
-        <div class="absolute -right-4 bottom-8 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md">
+        <div
+          class="absolute -right-4 bottom-8 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md">
           🏆 Achievements
         </div>
       </div>
@@ -80,21 +90,21 @@
 
   <!-- API ERROR -->
   @if (errorMessage()) {
-    <section class="rounded-2xl border border-danger/20 bg-danger/5 p-6">
+  <section class="rounded-2xl border border-danger/20 bg-danger/5 p-6">
 
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="font-bold text-foreground">Dashboard unavailable</h2>
-          <p class="mt-1 text-sm text-muted">{{ errorMessage() }}</p>
-        </div>
-
-        <button type="button" (click)="loadDashboard()"
-          class="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover">
-          Try again
-        </button>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="font-bold text-foreground">Dashboard unavailable</h2>
+        <p class="mt-1 text-sm text-muted">{{ errorMessage() }}</p>
       </div>
 
-    </section>
+      <button type="button" (click)="loadDashboard()"
+        class="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover">
+        Try again
+      </button>
+    </div>
+
+  </section>
   }
 
 
@@ -114,85 +124,453 @@
 
       @for (stat of stats(); track stat.label) {
 
-        <article class="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <article
+        class="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
 
-          <div class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full blur-2xl transition group-hover:scale-125"
-            [class.bg-indigo-500/10]="stat.color === 'indigo'"
-            [class.bg-emerald-500/10]="stat.color === 'emerald'"
-            [class.bg-amber-500/10]="stat.color === 'amber'"
-            [class.bg-rose-500/10]="stat.color === 'rose'">
-          </div>
+        <div
+          class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full blur-2xl transition group-hover:scale-125"
+          [class.bg-indigo-500/10]="stat.color === 'indigo'" [class.bg-emerald-500/10]="stat.color === 'emerald'"
+          [class.bg-amber-500/10]="stat.color === 'amber'" [class.bg-rose-500/10]="stat.color === 'rose'">
+        </div>
 
-          <div class="relative flex items-center justify-between">
+        <div class="relative flex items-center justify-between">
 
-            <div class="flex size-12 items-center justify-center rounded-2xl"
-              [class.bg-indigo-500/10]="stat.color === 'indigo'"
-              [class.text-indigo-500]="stat.color === 'indigo'"
-              [class.bg-emerald-500/10]="stat.color === 'emerald'"
-              [class.text-emerald-500]="stat.color === 'emerald'"
-              [class.bg-amber-500/10]="stat.color === 'amber'"
-              [class.text-amber-500]="stat.color === 'amber'"
-              [class.bg-rose-500/10]="stat.color === 'rose'"
-              [class.text-rose-500]="stat.color === 'rose'">
+          <div class="flex size-12 items-center justify-center rounded-2xl"
+            [class.bg-indigo-500/10]="stat.color === 'indigo'" [class.text-indigo-500]="stat.color === 'indigo'"
+            [class.bg-emerald-500/10]="stat.color === 'emerald'" [class.text-emerald-500]="stat.color === 'emerald'"
+            [class.bg-amber-500/10]="stat.color === 'amber'" [class.text-amber-500]="stat.color === 'amber'"
+            [class.bg-rose-500/10]="stat.color === 'rose'" [class.text-rose-500]="stat.color === 'rose'">
 
-              @switch (stat.icon) {
-                @case ('book') {
-                  <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/>
-                    <path d="M4 5.5v16M8 7h8M8 11h7"/>
-                  </svg>
-                }
-                @case ('activity') {
-                  <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M3 12h4l3-8 4 16 3-8h4"/>
-                  </svg>
-                }
-                @case ('graduation') {
-                  <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="m2 9 10-5 10 5-10 5L2 9Z"/>
-                    <path d="M6 11v5c4 3 8 3 12 0v-5"/>
-                    <path d="M22 9v6"/>
-                  </svg>
-                }
-                @case ('check') {
-                  <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="m8 12 3 3 5-6"/>
-                  </svg>
-                }
-              }
-
-            </div>
-
-            <span class="rounded-full bg-surface-secondary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted">
-              Overview
-            </span>
+            @switch (stat.icon) {
+            @case ('book') {
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
+              <path d="M4 5.5v16M8 7h8M8 11h7" />
+            </svg>
+            }
+            @case ('activity') {
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 12h4l3-8 4 16 3-8h4" />
+            </svg>
+            }
+            @case ('graduation') {
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m2 9 10-5 10 5-10 5L2 9Z" />
+              <path d="M6 11v5c4 3 8 3 12 0v-5" />
+              <path d="M22 9v6" />
+            </svg>
+            }
+            @case ('check') {
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <path d="m8 12 3 3 5-6" />
+            </svg>
+            }
+            }
 
           </div>
 
-          @if (loading()) {
-            <div class="mt-6 h-10 w-20 animate-pulse rounded-lg bg-surface-secondary"></div>
-          } @else {
-            <p class="relative mt-6 text-4xl font-extrabold tracking-tight text-foreground">
-              {{ stat.value }}
-            </p>
-          }
+          <span
+            class="rounded-full bg-surface-secondary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted">
+            Overview
+          </span>
 
-          <p class="relative mt-1 text-sm font-semibold text-foreground">
-            {{ stat.label }}
-          </p>
+        </div>
 
-          <p class="relative mt-3 border-t border-border pt-3 text-xs text-muted">
-            {{ stat.description }}
-          </p>
+        @if (loading()) {
+        <div class="mt-6 h-10 w-20 animate-pulse rounded-lg bg-surface-secondary"></div>
+        } @else {
+        <p class="relative mt-6 text-4xl font-extrabold tracking-tight text-foreground">
+          {{ stat.value }}
+        </p>
+        }
 
-          <div class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-linear-to-r from-primary to-accent transition-transform duration-500 group-hover:scale-x-100"></div>
+        <p class="relative mt-1 text-sm font-semibold text-foreground">
+          {{ stat.label }}
+        </p>
 
-        </article>
+        <p class="relative mt-3 border-t border-border pt-3 text-xs text-muted">
+          {{ stat.description }}
+        </p>
+
+        <div
+          class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-linear-to-r from-primary to-accent transition-transform duration-500 group-hover:scale-x-100">
+        </div>
+
+      </article>
       }
 
     </div>
   </section>
+
+
+  <!-- QUIZ ANALYTICS — AI INSPIRED LEARNING INSIGHTS -->
+  <section
+    class="relative isolate space-y-6 overflow-hidden rounded-[30px] border border-border bg-surface p-5 shadow-xl shadow-primary/5 sm:p-7 lg:p-8">
+
+    <!-- Ambient background effects -->
+    <div
+      class="pointer-events-none absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-primary/10 blur-[90px] motion-safe:animate-pulse">
+    </div>
+    <div class="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-72 rounded-full bg-accent/10 blur-[90px]">
+    </div>
+
+    <!-- Section heading -->
+    <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+      <div class="flex items-start gap-4">
+        <div
+          class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-accent text-2xl text-white shadow-lg shadow-primary/25 ring-4 ring-primary/10 transition duration-500 hover:rotate-6 hover:scale-110">
+          ✦
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+              Learning Intelligence
+            </h2>
+            <span
+              class="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[9px] font-extrabold tracking-[0.15em] text-primary">
+              ANALYTICS
+            </span>
+          </div>
+
+          <p class="mt-1.5 max-w-lg text-sm leading-6 text-muted">
+            Your quiz performance, learning consistency and assessment insights — all in one place.
+          </p>
+        </div>
+      </div>
+
+      <a routerLink="/student/quizzes"
+        class="group inline-flex items-center justify-center gap-2 self-start rounded-xl border border-border bg-surface-secondary px-4 py-2.5 text-sm font-bold text-foreground transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:text-primary hover:shadow-lg sm:self-center">
+        Explore Quizzes
+        <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+      </a>
+    </div>
+
+    <!-- Loading state -->
+    @if (quizAnalyticsLoading()) {
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      @for (item of [1, 2, 3, 4]; track item) {
+      <div class="h-40 animate-pulse rounded-2xl border border-border bg-surface-secondary"></div>
+      }
+    </div>
+    }
+
+    <!-- Error state -->
+    @else if (quizAnalyticsError()) {
+    <div class="rounded-2xl border border-danger/20 bg-danger/5 p-6 text-center">
+      <div class="text-3xl">⚠️</div>
+      <h3 class="mt-3 font-bold text-foreground">Analytics unavailable</h3>
+      <p class="mt-1 text-sm text-muted">{{ quizAnalyticsError() }}</p>
+      <button type="button" (click)="loadQuizAnalytics()"
+        class="mt-4 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover">
+        Try again
+      </button>
+    </div>
+    }
+
+    <!-- Analytics content -->
+    @else if (quizAnalytics(); as analytics) {
+
+    <!-- KPI cards -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+      <!-- Total attempts -->
+      <article
+        class="group relative overflow-hidden rounded-2xl border border-border bg-surface-secondary/60 p-5 transition duration-500 ease-out hover:-translate-y-2 hover:rotate-[0.5deg] hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10">
+        <div
+          class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-primary/10 blur-2xl transition duration-500 group-hover:scale-150">
+        </div>
+
+        <div class="relative flex items-center justify-between">
+          <div class="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-xl text-primary">
+            ◈
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-muted">Activity</span>
+        </div>
+
+        <p class="relative mt-6 text-4xl font-black tracking-tight text-foreground">
+          {{ analytics.totalAttempts }}
+        </p>
+        <p class="relative mt-1 text-sm font-semibold text-foreground">Total Attempts</p>
+        <p class="relative mt-2 text-xs text-muted">Assessments submitted</p>
+
+        <div
+          class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-linear-to-r from-primary to-accent transition-transform duration-500 group-hover:scale-x-100">
+        </div>
+      </article>
+
+      <!-- Passed attempts -->
+      <article
+        class="group relative overflow-hidden rounded-2xl border border-border bg-surface-secondary/60 p-5 transition duration-500 ease-out hover:-translate-y-2 hover:rotate-[-0.5deg] hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10">
+        <div
+          class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-emerald-500/10 blur-2xl transition duration-500 group-hover:scale-150">
+        </div>
+
+        <div class="relative flex items-center justify-between">
+          <div class="flex size-11 items-center justify-center rounded-xl bg-emerald-500/10 text-xl text-emerald-500">
+            ✓
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-muted">Success</span>
+        </div>
+
+        <p class="relative mt-6 text-4xl font-black tracking-tight text-foreground">
+          {{ analytics.passedAttempts }}
+        </p>
+        <p class="relative mt-1 text-sm font-semibold text-foreground">Passed Quizzes</p>
+        <p class="relative mt-2 text-xs text-muted">Successful assessments</p>
+
+        <div
+          class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-emerald-500 transition-transform duration-500 group-hover:scale-x-100">
+        </div>
+      </article>
+
+      <!-- Failed attempts -->
+      <article
+        class="group relative overflow-hidden rounded-2xl border border-border bg-surface-secondary/60 p-5 transition duration-500 ease-out hover:-translate-y-2 hover:rotate-[0.5deg] hover:border-rose-500/40 hover:shadow-xl hover:shadow-rose-500/10">
+        <div
+          class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-rose-500/10 blur-2xl transition duration-500 group-hover:scale-150">
+        </div>
+
+        <div class="relative flex items-center justify-between">
+          <div class="flex size-11 items-center justify-center rounded-xl bg-rose-500/10 text-xl text-rose-500">
+            ↗
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-muted">Growth</span>
+        </div>
+
+        <p class="relative mt-6 text-4xl font-black tracking-tight text-foreground">
+          {{ analytics.failedAttempts }}
+        </p>
+        <p class="relative mt-1 text-sm font-semibold text-foreground">Needs Improvement</p>
+        <p class="relative mt-2 text-xs text-muted">Opportunities to improve</p>
+
+        <div
+          class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-rose-500 transition-transform duration-500 group-hover:scale-x-100">
+        </div>
+      </article>
+
+      <!-- Average score -->
+      <article
+        class="group relative overflow-hidden rounded-2xl border border-border bg-surface-secondary/60 p-5 transition duration-500 ease-out hover:-translate-y-2 hover:rotate-[-0.5deg] hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/10">
+        <div
+          class="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-amber-500/10 blur-2xl transition duration-500 group-hover:scale-150">
+        </div>
+
+        <div class="relative flex items-center justify-between">
+          <div class="flex size-11 items-center justify-center rounded-xl bg-amber-500/10 text-xl text-amber-500">
+            ✧
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-muted">Performance</span>
+        </div>
+
+        <p class="relative mt-6 text-4xl font-black tracking-tight text-foreground">
+          @if (analytics.totalAttempts > 0) {
+          {{ analytics.averagePercentage | number:'1.0-1' }}<span class="text-2xl">%</span>
+          } @else {
+          <span class="text-3xl text-muted">—</span>
+          }
+        </p>
+        <p class="relative mt-1 text-sm font-semibold text-foreground">Average Score</p>
+        <p class="relative mt-2 text-xs text-muted">Across submitted quizzes</p>
+
+        <div
+          class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-amber-500 transition-transform duration-500 group-hover:scale-x-100">
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Performance intelligence panel -->
+    <div
+      class="relative overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-br from-primary/10 via-surface to-accent/10 p-5 shadow-inner sm:p-7">
+
+      <div class="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full border-[35px] border-primary/5">
+      </div>
+      <div class="pointer-events-none absolute -bottom-24 left-1/3 size-64 rounded-full bg-accent/10 blur-3xl"></div>
+
+      <div class="relative grid gap-7 md:grid-cols-[1fr_auto] md:items-center">
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">✦</span>
+            <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
+              Performance intelligence
+            </p>
+          </div>
+
+          <h3 class="mt-3 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+            Your learning performance
+          </h3>
+
+          <p class="mt-2 max-w-xl text-sm leading-6 text-muted">
+            Every assessment is an opportunity to understand your strengths and identify where you can improve.
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <div class="rounded-xl border border-border bg-surface/80 px-4 py-3 backdrop-blur-sm">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Passed</p>
+              <p class="mt-1 text-xl font-extrabold text-emerald-500">{{ analytics.passedAttempts }}</p>
+            </div>
+
+            <div class="rounded-xl border border-border bg-surface/80 px-4 py-3 backdrop-blur-sm">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Failed</p>
+              <p class="mt-1 text-xl font-extrabold text-rose-500">{{ analytics.failedAttempts }}</p>
+            </div>
+
+            <div class="rounded-xl border border-border bg-surface/80 px-4 py-3 backdrop-blur-sm">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Total</p>
+              <p class="mt-1 text-xl font-extrabold text-foreground">{{ analytics.totalAttempts }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pass rate visual -->
+        <div
+          class="mx-auto flex w-full max-w-[220px] flex-col items-center rounded-3xl border border-border bg-surface/80 p-5 shadow-lg shadow-primary/5 backdrop-blur-md transition duration-500 hover:-translate-y-2 hover:shadow-xl">
+
+          <p class="text-xs font-bold uppercase tracking-widest text-muted">Pass Rate</p>
+
+          <div class="relative mt-4 flex size-36 items-center justify-center rounded-full"
+            [style.background]="'conic-gradient(var(--color-primary) ' + (analytics.passRate || 0) + '%, var(--color-border) 0)'">
+
+            <div class="absolute inset-[9px] flex flex-col items-center justify-center rounded-full bg-surface">
+              <span class="text-3xl font-black tracking-tight text-foreground">
+                @if (analytics.totalAttempts > 0) {
+                {{ analytics.passRate | number:'1.0-1' }}%
+                } @else {
+                —
+                }
+              </span>
+              <span class="mt-1 text-[10px] font-bold uppercase tracking-wider text-muted">
+                @if (analytics.totalAttempts > 0) {
+                Success rate
+                } @else {
+                No quiz data yet
+                }
+              </span>
+            </div>
+          </div>
+
+          <p class="mt-4 text-center text-xs leading-5 text-muted">
+            Based on your submitted quiz attempts.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Recent quiz attempts -->
+    <div class="overflow-hidden rounded-2xl border border-border bg-surface">
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5 sm:px-6">
+        <div>
+          <h3 class="font-extrabold text-foreground">Recent Quiz Activity</h3>
+          <p class="mt-1 text-xs text-muted">Your latest assessment results.</p>
+        </div>
+
+        <span class="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
+          {{ analytics.recentAttempts.length }} Recent
+        </span>
+      </div>
+
+      @if (analytics.recentAttempts.length > 0) {
+
+      <div class="divide-y divide-border">
+        @for (attempt of analytics.recentAttempts; track attempt.attemptId) {
+
+        <div
+          class="group flex flex-col gap-4 p-5 transition duration-300 hover:bg-surface-secondary/60 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+
+          <div class="flex min-w-0 items-center gap-4">
+            <div
+              class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-xl transition duration-300 group-hover:rotate-6 group-hover:scale-110">
+              📝
+            </div>
+
+            <div class="min-w-0">
+              <h4 class="truncate font-bold text-foreground transition group-hover:text-primary">
+                {{ attempt.quizTitle }}
+              </h4>
+
+              <p class="mt-1 text-xs text-muted">
+                Score: {{ attempt.score }} / {{ attempt.totalMarks }}
+              </p>
+
+              <p class="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
+                <span>◷</span>
+                {{ formatQuizDate(attempt.submittedAt) }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 sm:justify-end">
+
+            <div class="min-w-24">
+              <p class="text-lg font-extrabold text-foreground">
+                {{ attempt.percentage | number:'1.0-1' }}%
+              </p>
+              <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-secondary">
+                <div class="h-full rounded-full bg-linear-to-r from-primary to-accent transition-all duration-700"
+                  [style.width.%]="attempt.percentage">
+                </div>
+              </div>
+            </div>
+
+            <span class="rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider"
+              [class.bg-emerald-500/10]="attempt.passed" [class.text-emerald-500]="attempt.passed"
+              [class.bg-rose-500/10]="!attempt.passed" [class.text-rose-500]="!attempt.passed">
+              {{ attempt.passed ? 'Passed' : 'Failed' }}
+            </span>
+
+            <a [routerLink]="['/student/quizzes', attempt.quizId]"
+              class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted transition duration-300 hover:border-primary hover:bg-primary/10 hover:text-primary"
+              aria-label="Open quiz">
+              →
+            </a>
+
+          </div>
+        </div>
+
+        }
+      </div>
+
+      } @else {
+
+      <!-- Empty state -->
+      <div class="relative overflow-hidden px-5 py-12 text-center sm:py-16">
+        <div
+          class="pointer-events-none absolute left-1/2 top-1/2 size-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-3xl">
+        </div>
+
+        <div
+          class="relative mx-auto flex size-20 items-center justify-center rounded-3xl border border-primary/15 bg-linear-to-br from-primary/15 to-accent/15 text-4xl shadow-lg shadow-primary/5 transition duration-500 hover:-translate-y-2 hover:rotate-6">
+          🚀
+        </div>
+
+        <h3 class="relative mt-6 text-xl font-extrabold text-foreground">
+          Your next achievement awaits!
+        </h3>
+
+        <p class="relative mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+          You haven't submitted any quizzes yet. Start your first assessment and your performance insights will appear
+          here.
+        </p>
+
+        <a routerLink="/student/quizzes"
+          class="group relative mt-6 inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-primary to-accent px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/30">
+          Start Your First Quiz
+          <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </a>
+      </div>
+
+      }
+
+    </div>
+
+    }
+  </section>
+
 
 
   <!-- CONTINUE LEARNING -->
@@ -223,86 +601,85 @@
 
       @if (loading()) {
 
-        <div class="mt-7 animate-pulse space-y-4 rounded-2xl bg-surface-secondary p-6">
-          <div class="h-5 w-2/3 rounded bg-border"></div>
-          <div class="h-4 w-1/2 rounded bg-border"></div>
-          <div class="h-11 w-36 rounded-xl bg-border"></div>
-        </div>
+      <div class="mt-7 animate-pulse space-y-4 rounded-2xl bg-surface-secondary p-6">
+        <div class="h-5 w-2/3 rounded bg-border"></div>
+        <div class="h-4 w-1/2 rounded bg-border"></div>
+        <div class="h-11 w-36 rounded-xl bg-border"></div>
+      </div>
 
       } @else if (continueLearning(); as learning) {
 
-        <div class="relative mt-7 overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-br from-primary/10 via-surface-secondary/50 to-accent/10 p-6 sm:p-7">
+      <div
+        class="relative mt-7 overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-br from-primary/10 via-surface-secondary/50 to-accent/10 p-6 sm:p-7">
 
-          <div class="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-primary/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-primary/10 blur-3xl"></div>
 
-          <div class="relative">
+        <div class="relative">
 
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                RESUME LEARNING
-              </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+              RESUME LEARNING
+            </span>
 
-              <span class="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-muted">
-                {{ formatStatus(learning.lectureStatus) }}
-              </span>
-            </div>
-
-            <h3 class="mt-5 text-xl font-extrabold text-foreground sm:text-2xl">
-              {{ learning.courseTitle }}
-            </h3>
-
-            <div class="mt-4 flex items-start gap-3">
-              <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl">
-                ▶
-              </div>
-
-              <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-wider text-muted">
-                  Next lecture
-                </p>
-                <p class="mt-1 font-semibold text-foreground">
-                  {{ learning.lectureTitle }}
-                </p>
-                <p class="mt-1 text-xs text-muted">
-                  {{ formatDuration(learning.lastPositionSeconds) }}
-                </p>
-              </div>
-            </div>
-
-            <a
-              [routerLink]="['/student/learning', learning.courseId]"
-              [queryParams]="{ lectureId: learning.lectureId }"
-              class="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary-hover">
-              Resume Learning
-              <span>→</span>
-            </a>
-
-          </div>
-        </div>
-
-      } @else {
-
-        <div class="mt-7 rounded-2xl border border-dashed border-border bg-surface-secondary/60 px-5 py-12 text-center">
-
-          <div class="mx-auto flex size-20 items-center justify-center rounded-3xl bg-primary/10 text-4xl ring-8 ring-primary/5">
-            📚
+            <span class="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-muted">
+              {{ formatStatus(learning.lectureStatus) }}
+            </span>
           </div>
 
-          <h3 class="mt-6 text-xl font-bold text-foreground">
-            Your next achievement starts here
+          <h3 class="mt-5 text-xl font-extrabold text-foreground sm:text-2xl">
+            {{ learning.courseTitle }}
           </h3>
 
-          <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-            You don't have a lecture to continue right now.
-            Explore courses and begin your learning journey.
-          </p>
+          <div class="mt-4 flex items-start gap-3">
+            <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl">
+              ▶
+            </div>
 
-          <a routerLink="/student/courses"
-            class="sf-primary-button mt-6 inline-flex items-center gap-2">
-            Discover Courses →
+            <div class="min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-wider text-muted">
+                Next lecture
+              </p>
+              <p class="mt-1 font-semibold text-foreground">
+                {{ learning.lectureTitle }}
+              </p>
+              <p class="mt-1 text-xs text-muted">
+                {{ formatDuration(learning.lastPositionSeconds) }}
+              </p>
+            </div>
+          </div>
+
+          <a [routerLink]="['/student/learning', learning.courseId]" [queryParams]="{ lectureId: learning.lectureId }"
+            class="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary-hover">
+            Resume Learning
+            <span>→</span>
           </a>
 
         </div>
+      </div>
+
+      } @else {
+
+      <div class="mt-7 rounded-2xl border border-dashed border-border bg-surface-secondary/60 px-5 py-12 text-center">
+
+        <div
+          class="mx-auto flex size-20 items-center justify-center rounded-3xl bg-primary/10 text-4xl ring-8 ring-primary/5">
+          📚
+        </div>
+
+        <h3 class="mt-6 text-xl font-bold text-foreground">
+          Your next achievement starts here
+        </h3>
+
+        <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+          You don't have a lecture to continue right now.
+          Explore courses and begin your learning journey.
+        </p>
+
+        <a routerLink="/student/courses" class="sf-primary-button mt-6 inline-flex items-center gap-2">
+          Discover Courses →
+        </a>
+
+      </div>
 
       }
 
@@ -324,49 +701,49 @@
         </div>
 
         @if (loading()) {
-          <div class="mt-7 space-y-4">
-            <div class="h-20 animate-pulse rounded-2xl bg-surface-secondary"></div>
-            <div class="h-20 animate-pulse rounded-2xl bg-surface-secondary"></div>
-          </div>
+        <div class="mt-7 space-y-4">
+          <div class="h-20 animate-pulse rounded-2xl bg-surface-secondary"></div>
+          <div class="h-20 animate-pulse rounded-2xl bg-surface-secondary"></div>
+        </div>
         } @else {
 
-          <div class="mt-7 space-y-4">
+        <div class="mt-7 space-y-4">
 
-            <div class="rounded-2xl border border-border bg-surface-secondary/50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-wider text-muted">
-                Courses in progress
-              </p>
-              <p class="mt-2 text-3xl font-extrabold text-foreground">
-                {{ dashboard()?.inProgressCourses ?? 0 }}
-              </p>
-              <p class="mt-1 text-xs text-muted">
-                Keep building your momentum.
-              </p>
-            </div>
-
-            <div class="rounded-2xl border border-border bg-surface-secondary/50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-wider text-muted">
-                Completed courses
-              </p>
-              <p class="mt-2 text-3xl font-extrabold text-foreground">
-                {{ dashboard()?.completedCourses ?? 0 }}
-              </p>
-              <p class="mt-1 text-xs text-muted">
-                Every completion is a milestone.
-              </p>
-            </div>
-
-            <div class="rounded-2xl border border-primary/15 bg-primary/5 p-4">
-              <p class="text-sm font-bold text-foreground">
-                Small steps, big results.
-              </p>
-              <p class="mt-1 text-xs leading-5 text-muted">
-                Consistency is the key to mastering new skills.
-                Keep going!
-              </p>
-            </div>
-
+          <div class="rounded-2xl border border-border bg-surface-secondary/50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">
+              Courses in progress
+            </p>
+            <p class="mt-2 text-3xl font-extrabold text-foreground">
+              {{ dashboard()?.inProgressCourses ?? 0 }}
+            </p>
+            <p class="mt-1 text-xs text-muted">
+              Keep building your momentum.
+            </p>
           </div>
+
+          <div class="rounded-2xl border border-border bg-surface-secondary/50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">
+              Completed courses
+            </p>
+            <p class="mt-2 text-3xl font-extrabold text-foreground">
+              {{ dashboard()?.completedCourses ?? 0 }}
+            </p>
+            <p class="mt-1 text-xs text-muted">
+              Every completion is a milestone.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+            <p class="text-sm font-bold text-foreground">
+              Small steps, big results.
+            </p>
+            <p class="mt-1 text-xs leading-5 text-muted">
+              Consistency is the key to mastering new skills.
+              Keep going!
+            </p>
+          </div>
+
+        </div>
         }
       </div>
 
@@ -391,97 +768,94 @@
         </div>
       </div>
 
-      <a routerLink="/student/courses"
-        class="text-sm font-semibold text-primary hover:underline">
+      <a routerLink="/student/courses" class="text-sm font-semibold text-primary hover:underline">
         Explore more →
       </a>
     </div>
 
     @if (loading()) {
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2">
-        @for (item of [1, 2]; track item) {
-          <div class="h-36 animate-pulse rounded-2xl bg-surface-secondary"></div>
-        }
-      </div>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      @for (item of [1, 2]; track item) {
+      <div class="h-36 animate-pulse rounded-2xl bg-surface-secondary"></div>
+      }
+    </div>
 
     } @else if (recentCourses().length > 0) {
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
 
-        @for (course of recentCourses(); track course.enrollmentId) {
+      @for (course of recentCourses(); track course.enrollmentId) {
 
-          <article class="group rounded-2xl border border-border bg-background p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
+      <article
+        class="group rounded-2xl border border-border bg-background p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
 
-            <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start justify-between gap-3">
 
-              <div class="flex min-w-0 items-center gap-3">
-                <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl">
-                  📘
-                </div>
-
-                <div class="min-w-0">
-                  <h3 class="truncate font-bold text-foreground">
-                    {{ course.courseTitle }}
-                  </h3>
-                  <p class="mt-1 text-xs text-muted">
-                    {{ course.completedLectures }} of {{ course.totalLectures }} lectures completed
-                  </p>
-                </div>
-              </div>
-
-              <span class="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
-                {{ formatStatus(course.status) }}
-              </span>
-
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl">
+              📘
             </div>
 
-            <div class="mt-6 flex items-center justify-between">
-              <span class="text-xs font-semibold text-muted">Course progress</span>
-              <span class="text-sm font-extrabold text-foreground">
-                {{ course.progressPercentage | number:'1.0-0' }}%
-              </span>
+            <div class="min-w-0">
+              <h3 class="truncate font-bold text-foreground">
+                {{ course.courseTitle }}
+              </h3>
+              <p class="mt-1 text-xs text-muted">
+                {{ course.completedLectures }} of {{ course.totalLectures }} lectures completed
+              </p>
             </div>
+          </div>
 
-            <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-secondary">
-              <div
-                class="h-full rounded-full bg-linear-to-r from-primary to-accent transition-all duration-700"
-                [style.width.%]="getProgressWidth(course.progressPercentage)">
-              </div>
-            </div>
+          <span class="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
+            {{ formatStatus(course.status) }}
+          </span>
 
-            <a
-              [routerLink]="['/student/learning', course.courseId]"
-              class="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary transition group-hover:gap-2">
-              Open course →
-            </a>
+        </div>
 
-          </article>
+        <div class="mt-6 flex items-center justify-between">
+          <span class="text-xs font-semibold text-muted">Course progress</span>
+          <span class="text-sm font-extrabold text-foreground">
+            {{ course.progressPercentage | number:'1.0-0' }}%
+          </span>
+        </div>
 
-        }
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-secondary">
+          <div class="h-full rounded-full bg-linear-to-r from-primary to-accent transition-all duration-700"
+            [style.width.%]="getProgressWidth(course.progressPercentage)">
+          </div>
+        </div>
 
-      </div>
+        <a [routerLink]="['/student/learning', course.courseId]"
+          class="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary transition group-hover:gap-2">
+          Open course →
+        </a>
+
+      </article>
+
+      }
+
+    </div>
 
     } @else {
 
-      <div class="mt-6 rounded-2xl border border-dashed border-border bg-surface-secondary/50 px-5 py-10 text-center">
+    <div class="mt-6 rounded-2xl border border-dashed border-border bg-surface-secondary/50 px-5 py-10 text-center">
 
-        <div class="text-4xl">🌱</div>
+      <div class="text-4xl">🌱</div>
 
-        <h3 class="mt-4 font-bold text-foreground">
-          Your learning journey is waiting
-        </h3>
+      <h3 class="mt-4 font-bold text-foreground">
+        Your learning journey is waiting
+      </h3>
 
-        <p class="mt-2 text-sm text-muted">
-          Enroll in your first course to see your progress here.
-        </p>
+      <p class="mt-2 text-sm text-muted">
+        Enroll in your first course to see your progress here.
+      </p>
 
-        <a routerLink="/student/courses"
-          class="sf-primary-button mt-5 inline-flex">
-          Browse Courses →
-        </a>
+      <a routerLink="/student/courses" class="sf-primary-button mt-5 inline-flex">
+        Browse Courses →
+      </a>
 
-      </div>
+    </div>
 
     }
 
@@ -491,12 +865,15 @@
   <!-- MOTIVATION -->
   <section class="relative isolate overflow-hidden rounded-3xl border border-border bg-surface p-6 sm:p-7">
 
-    <div class="pointer-events-none absolute -right-16 -top-16 -z-10 size-56 rounded-full bg-amber-500/10 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-20 left-1/3 -z-10 size-48 rounded-full bg-accent/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -right-16 -top-16 -z-10 size-56 rounded-full bg-amber-500/10 blur-3xl">
+    </div>
+    <div class="pointer-events-none absolute -bottom-20 left-1/3 -z-10 size-48 rounded-full bg-accent/10 blur-3xl">
+    </div>
 
     <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
 
-      <div class="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-amber-500/10 text-4xl ring-8 ring-amber-500/5">
+      <div
+        class="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-amber-500/10 text-4xl ring-8 ring-amber-500/5">
         ✨
       </div>
 

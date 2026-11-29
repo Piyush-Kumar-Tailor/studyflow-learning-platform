@@ -6,6 +6,13 @@ import {
   signal
 } from '@angular/core';
 
+import { CourseReviewService } from '../../../../core/services/course-review.service';
+
+import {
+  CourseReview,
+  CourseRatingSummary
+} from '../../../../core/models/review.models';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { CourseCatalogService } from '../../../../core/services/course-catalog.service';
@@ -15,6 +22,8 @@ import { CourseResponse } from '../../../../core/models/course.models';
 import { LectureResponse } from '../../../../core/models/curriculum.models';
 import { EnrollmentProgressService } from '../../../../core/services/enrollment-progress.service';
 import { EnrollmentResponse } from '../../../../core/models/enrollment.models';
+import { QuizService } from '../../../../core/services/quiz.service';
+import { Quiz } from '../../../../core/models/quiz.models';
 
 interface CourseDetail {
   id: number;
@@ -61,11 +70,17 @@ export class CourseDetails implements OnInit {
   private readonly courseService = inject(CourseCatalogService);
   private readonly curriculumService = inject(CurriculumService);
   private readonly enrollmentService = inject(EnrollmentProgressService);
+  private readonly reviewService = inject(CourseReviewService);
+  private readonly quizService = inject(QuizService);
 
   readonly enrollment = signal<EnrollmentResponse | null>(null);
   readonly isEnrolling = signal(false);
   readonly enrollmentError = signal('');
   readonly enrollmentSuccess = signal('');
+  // Course Quizzes
+  readonly quizzes = signal<Quiz[]>([]);
+  readonly quizzesLoading = signal(false);
+  readonly quizzesError = signal('');
 
   readonly course = signal<CourseDetail | null>(null);
   readonly modules = signal<CourseModule[]>([]);
@@ -74,6 +89,35 @@ export class CourseDetails implements OnInit {
 
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+
+  // Course Reviews
+  readonly ratingSummary = signal<CourseRatingSummary | null>(null);
+
+  readonly reviews = signal<CourseReview[]>([]);
+
+  readonly myReview = signal<CourseReview | null>(null);
+
+  readonly reviewsLoading = signal(false);
+
+  readonly reviewError = signal('');
+
+  readonly reviewPage = signal(0);
+
+  readonly totalReviewPages = signal(0);
+
+  readonly totalReviews = signal(0);
+
+  readonly selectedRating = signal(0);
+
+  readonly reviewText = signal('');
+
+  readonly isSubmittingReview = signal(false);
+
+  readonly isEditingReview = signal(false);
+
+  readonly reviewActionError = signal('');
+
+  readonly reviewActionSuccess = signal('');
 
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('courseId');
@@ -99,6 +143,8 @@ export class CourseDetails implements OnInit {
 
         this.loadEnrollmentStatus(response.id);
         this.loadCurriculum(response.id);
+        this.loadCourseReviews(response.id);
+        this.loadCourseQuizzes(response.id);
       },
 
       error: (error) => {
@@ -116,6 +162,186 @@ export class CourseDetails implements OnInit {
     });
   }
 
+  setRating(rating: number): void {
+    if (rating >= 1 && rating <= 5) {
+      this.selectedRating.set(rating);
+    }
+  }
+
+  submitReview(): void {
+    const course = this.course();
+
+    if (!course || this.isSubmittingReview()) {
+      return;
+    }
+
+    if (this.selectedRating() < 1 || this.selectedRating() > 5) {
+      this.reviewActionError.set('Please select a rating between 1 and 5.');
+      return;
+    }
+
+    const request = {
+      rating: this.selectedRating(),
+      reviewText: this.reviewText().trim() || null
+    };
+
+    this.isSubmittingReview.set(true);
+    this.reviewActionError.set('');
+    this.reviewActionSuccess.set('');
+
+    const existingReview = this.myReview();
+
+    const operation = existingReview
+      ? this.reviewService.updateReview(existingReview.id, request)
+      : this.reviewService.createReview(course.id, request);
+
+    operation.subscribe({
+      next: (response) => {
+        this.myReview.set(response);
+
+        this.selectedRating.set(response.rating);
+        this.reviewText.set(response.reviewText ?? '');
+
+        this.isEditingReview.set(false);
+        this.isSubmittingReview.set(false);
+
+        this.reviewActionSuccess.set(
+          existingReview
+            ? 'Your review has been updated successfully.'
+            : 'Your review has been submitted successfully.'
+        );
+
+        this.refreshReviewData(course.id);
+      },
+
+      error: (error) => {
+        console.error('Review submission failed:', error);
+
+        this.reviewActionError.set(
+          error.error?.message || 'Unable to save your review. Please try again.'
+        );
+
+        this.isSubmittingReview.set(false);
+      }
+    });
+  }
+
+  editReview(): void {
+    const review = this.myReview();
+
+    if (!review) {
+      return;
+    }
+
+    this.selectedRating.set(review.rating);
+    this.reviewText.set(review.reviewText ?? '');
+
+    this.isEditingReview.set(true);
+    this.reviewActionError.set('');
+    this.reviewActionSuccess.set('');
+  }
+
+  cancelReviewEdit(): void {
+    const review = this.myReview();
+
+    this.selectedRating.set(review?.rating ?? 0);
+    this.reviewText.set(review?.reviewText ?? '');
+
+    this.isEditingReview.set(false);
+    this.reviewActionError.set('');
+  }
+
+  deleteReview(): void {
+    const review = this.myReview();
+    const course = this.course();
+
+    if (!review || !course || this.isSubmittingReview()) {
+      return;
+    }
+
+    this.isSubmittingReview.set(true);
+    this.reviewActionError.set('');
+    this.reviewActionSuccess.set('');
+
+    this.reviewService.deleteReview(review.id).subscribe({
+      next: () => {
+        this.myReview.set(null);
+        this.selectedRating.set(0);
+        this.reviewText.set('');
+        this.isEditingReview.set(false);
+
+        this.isSubmittingReview.set(false);
+
+        this.reviewActionSuccess.set('Your review has been deleted.');
+
+        this.refreshReviewData(course.id);
+      },
+
+      error: (error) => {
+        console.error('Review deletion failed:', error);
+
+        this.reviewActionError.set(
+          error.error?.message || 'Unable to delete your review.'
+        );
+
+        this.isSubmittingReview.set(false);
+      }
+    });
+  }
+
+  private refreshReviewData(courseId: number): void {
+    this.reviewService.getRatingSummary(courseId).subscribe({
+      next: (summary) => {
+        this.ratingSummary.set(summary);
+        this.totalReviews.set(summary.totalReviews);
+      },
+      error: (error) => {
+        console.error('Rating refresh failed:', error);
+      }
+    });
+
+    this.loadReviewsPage(courseId, this.reviewPage());
+  }
+
+  previousReviewPage(): void {
+    const courseId = this.course()?.id;
+    const page = this.reviewPage();
+
+    if (courseId && page > 0) {
+      this.loadReviewsPage(courseId, page - 1);
+    }
+  }
+
+  nextReviewPage(): void {
+    const courseId = this.course()?.id;
+    const page = this.reviewPage();
+
+    if (courseId && page + 1 < this.totalReviewPages()) {
+      this.loadReviewsPage(courseId, page + 1);
+    }
+  }
+
+  private loadCourseQuizzes(courseId: number): void {
+    this.quizzesLoading.set(true);
+    this.quizzesError.set('');
+
+    this.quizService.getPublishedQuizzes(courseId, 0, 50).subscribe({
+      next: (response) => {
+        this.quizzes.set(response.content);
+        this.quizzesLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Course quizzes loading failed:', error);
+
+        this.quizzesError.set(
+          'Unable to load quizzes. Please try again.'
+        );
+
+        this.quizzesLoading.set(false);
+      }
+    });
+  }
+
   private loadEnrollmentStatus(courseId: number): void {
     this.enrollmentService.getMyEnrollments().subscribe({
       next: (enrollments) => {
@@ -128,6 +354,74 @@ export class CourseDetails implements OnInit {
       error: (error) => {
         console.error('Enrollment status loading failed:', error);
       }
+    });
+  }
+
+  private loadCourseReviews(courseId: number): void {
+
+    this.reviewsLoading.set(true);
+    this.reviewError.set('');
+    console.log(courseId)
+
+
+    // Load course rating summary.
+    this.reviewService.getRatingSummary(courseId).subscribe({
+      next: (summary) => {
+        this.ratingSummary.set(summary);
+        this.totalReviews.set(summary.totalReviews);
+      },
+      error: (error) => {
+        console.error('Rating summary loading failed:', error);
+      }
+    });
+
+    // Load paginated course reviews.
+    this.loadReviewsPage(courseId, 0);
+
+    // Find the current user's review.
+    this.reviewService.getMyCourseReview(courseId).subscribe({
+      next: review => {
+        this.myReview.set(review);
+        this.selectedRating.set(review.rating);
+        this.reviewText.set(review.reviewText ?? '');
+      },
+      error: error => {
+        if (error.status === 404) {
+          // The student has not reviewed this course yet.
+          this.myReview.set(null);
+          this.selectedRating.set(0);
+          this.reviewText.set('');
+        } else {
+          console.error('My course review loading failed:', error);
+        }
+      }
+    });
+  }
+
+  loadReviewsPage(courseId: number, page: number): void {
+
+    this.reviewsLoading.set(true);
+    this.reviewPage.set(page);
+
+    this.reviewService.getCourseReviews(courseId, page, 10).subscribe({
+
+      next: (response) => {
+        this.reviews.set(response.content);
+        this.totalReviewPages.set(response.totalPages);
+        this.totalReviews.set(response.totalElements);
+        this.reviewsLoading.set(false);
+      },
+
+      error: (error) => {
+        console.error('Course reviews loading failed:', error);
+
+        this.reviewError.set(
+          'Unable to load course reviews. Please try again.'
+        );
+
+        this.reviewsLoading.set(false);
+      }
+
     });
   }
 

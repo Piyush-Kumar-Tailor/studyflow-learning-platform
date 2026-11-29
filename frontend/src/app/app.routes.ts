@@ -73,8 +73,16 @@ export const routes: Routes = [
       },
       {
         path: 'learning',
-        redirectTo: 'learning/courseId',
-        pathMatch: 'full'
+        loadComponent: () =>
+          import('./features/student/learning/learning-workspace')
+            .then(m => m.LearningWorkspace)
+      },
+
+      {
+        path: 'quizzes/result/:attemptId',
+        loadComponent: () =>
+          import('./features/student/quizzes/quiz-result/quiz-result')
+            .then(m => m.QuizResult)
       },
 
       {
@@ -85,8 +93,9 @@ export const routes: Routes = [
       },
       {
         path: 'quizzes',
-        redirectTo: 'quizzes/1',
-        pathMatch: 'full'
+        loadComponent: () =>
+          import('./features/student/quizzes/my-quiz-attempts/my-quiz-attempts')
+            .then(m => m.MyQuizAttempts)
       },
 
       {
@@ -109,6 +118,13 @@ export const routes: Routes = [
           import('./features/student/profile/profile')
             .then(m => m.Profile)
       },
+
+      {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./features/student/analytics/student-analytics')
+            .then(m => m.StudentAnalytics)
+      }
     ]
   },
 

@@ -1,0 +1,389 @@
+<section class="analytics-page">
+
+  <!-- Page Header -->
+
+  <header class="analytics-header">
+    <div class="analytics-hero-content">
+      <div class="analytics-hero-label">
+        <span class="hero-status-dot"></span>
+        YOUR PERSONAL LEARNING INTELLIGENCE
+      </div>
+
+      <h1>
+        Your progress,
+        <span>in a new dimension.</span>
+      </h1>
+
+      <p>
+        Every lecture, every quiz and every focused minute
+        is shaping your learning journey.
+      </p>
+
+      <div class="analytics-hero-meta">
+        <div class="hero-meta-item">
+          <span class="hero-meta-icon">✦</span>
+          <span>Learning insights</span>
+        </div>
+
+        <span class="hero-meta-divider"></span>
+
+        <div class="hero-meta-item">
+          <span class="hero-meta-icon">◷</span>
+          <span>Progress tracking</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-hero-visual">
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
+      <div class="hero-orbit orbit-three"></div>
+
+      <div class="hero-orb-glow"></div>
+
+      <div class="hero-learning-orb">
+        <div class="hero-orb-inner">
+          <span class="hero-orb-symbol">✦</span>
+          <span class="hero-orb-caption">STUDYFLOW</span>
+          <strong>∞</strong>
+          <span class="hero-orb-subtitle">Keep growing</span>
+        </div>
+      </div>
+
+      <div class="hero-float-card hero-float-top">
+        <span>✦</span>
+        <div>
+          <strong>Stay curious</strong>
+          <small>Progress every day</small>
+        </div>
+      </div>
+
+      <div class="hero-float-card hero-float-bottom">
+        <span>↗</span>
+        <div>
+          <strong>Keep improving</strong>
+          <small>Your journey continues</small>
+        </div>
+      </div>
+    </div>
+
+    <button class="refresh-btn" type="button" (click)="loadAnalytics()" [disabled]="loading()">
+      <span>↻</span>
+      Refresh insights
+    </button>
+  </header>
+
+
+  <!-- Loading -->
+  @if (loading()) {
+  <div class="analytics-state">
+    <div class="loader"></div>
+    <p>Analyzing your learning activity...</p>
+  </div>
+  }
+
+  <!-- Error -->
+  @else if (error()) {
+  <div class="analytics-state error-state">
+    <h3>Unable to load analytics</h3>
+    <p>{{ error() }}</p>
+    <button type="button" (click)="loadAnalytics()">
+      Try Again
+    </button>
+  </div>
+  }
+
+  <!-- Analytics Content -->
+  @else if (analytics(); as data) {
+
+  <!-- Overview -->
+  <div class="section-heading">
+    <div>
+      <h2>Learning Overview</h2>
+      <p>Your overall study activity</p>
+    </div>
+    <span class="period-label">Last 30 days activity</span>
+  </div>
+
+  <div class="analytics-grid">
+
+    <article class="analytics-card study-card">
+      <div class="card-icon">◷</div>
+      <span>Total Study Time</span>
+      <h3>{{ data.totalStudyMinutes }}</h3>
+      <small>Minutes studied</small>
+    </article>
+
+    <article class="analytics-card">
+      <div class="card-icon">📅</div>
+      <span>Active Learning Days</span>
+      <h3>{{ data.activeDays }}</h3>
+      <small>Days with recorded activity</small>
+    </article>
+
+    <article class="analytics-card">
+      <div class="card-icon">🔥</div>
+      <span>Current Streak</span>
+      <h3>{{ data.currentStreak }}</h3>
+      <small>Consecutive active days</small>
+    </article>
+
+    <article class="analytics-card">
+      <div class="card-icon">🏆</div>
+      <span>Longest Streak</span>
+      <h3>{{ data.longestStreak }}</h3>
+      <small>Best learning streak</small>
+    </article>
+
+  </div>
+
+
+  <!-- Quiz Performance Analytics -->
+  <section class="quiz-analytics-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Quiz Performance</h2>
+        <p>Measure your assessment performance and improvement.</p>
+      </div>
+      <span class="period-label">All-time performance</span>
+    </div>
+
+    @if (quizLoading()) {
+    <div class="quiz-loading">
+      <div class="loader"></div>
+      <p>Loading quiz performance...</p>
+    </div>
+    }
+
+    @else if (quizError()) {
+    <div class="quiz-error">
+      <p>{{ quizError() }}</p>
+      <button type="button" (click)="loadQuizAnalytics()">
+        Try Again
+      </button>
+    </div>
+    }
+
+    @else if (quizAnalytics(); as quiz) {
+
+    <!-- Quiz Statistics -->
+    <div class="quiz-stats-grid">
+
+      <article class="quiz-stat-card">
+        <span class="quiz-stat-icon">📝</span>
+        <span class="quiz-stat-label">Total Attempts</span>
+        <strong>{{ quiz.totalAttempts }}</strong>
+        <small>Quizzes attempted</small>
+      </article>
+
+      <article class="quiz-stat-card">
+        <span class="quiz-stat-icon">🏆</span>
+        <span class="quiz-stat-label">Passed</span>
+        <strong>{{ quiz.passedAttempts }}</strong>
+        <small>Successful attempts</small>
+      </article>
+
+      <article class="quiz-stat-card">
+        <span class="quiz-stat-icon">📈</span>
+        <span class="quiz-stat-label">Average Score</span>
+        <strong>{{ quiz.averagePercentage | number:'1.0-1' }}%</strong>
+        <small>Across all attempts</small>
+      </article>
+
+      <article class="quiz-stat-card">
+        <span class="quiz-stat-icon">🎯</span>
+        <span class="quiz-stat-label">Pass Rate</span>
+        <strong>{{ quiz.passRate | number:'1.0-1' }}%</strong>
+        <small>{{ quiz.failedAttempts }} unsuccessful attempts</small>
+      </article>
+
+    </div>
+
+    <!-- Performance Progress -->
+    <div class="quiz-performance-panel">
+
+      <div class="quiz-performance-info">
+        <div>
+          <h3>Overall Performance</h3>
+          <p>Your success rate across completed quizzes.</p>
+        </div>
+
+        <strong>
+          {{ quiz.passRate | number:'1.0-1' }}%
+        </strong>
+      </div>
+
+      <div class="quiz-performance-track">
+        <div class="quiz-performance-fill" [style.width.%]="
+            Math.min(100, Math.max(0, quiz.passRate))
+          ">
+        </div>
+      </div>
+
+      <div class="quiz-performance-legend">
+        <span>Passed: {{ quiz.passedAttempts }}</span>
+        <span>Failed: {{ quiz.failedAttempts }}</span>
+      </div>
+
+    </div>
+
+    <!-- Recent Quiz Attempts -->
+    <div class="recent-quiz-section">
+
+      <div class="recent-quiz-heading">
+        <div>
+          <h3>Recent Quiz Attempts</h3>
+          <p>Your latest assessment results.</p>
+        </div>
+
+        <a routerLink="/student/quizzes">
+          View All →
+        </a>
+      </div>
+
+      @if (quiz.recentAttempts.length > 0) {
+
+      <div class="recent-quiz-list">
+
+        @for (attempt of quiz.recentAttempts; track attempt.attemptId) {
+
+        <div class="recent-quiz-item">
+
+          <div class="recent-quiz-details">
+            <strong>{{ attempt.quizTitle }}</strong>
+
+            <span>
+              {{ attempt.submittedAt
+              ? (attempt.submittedAt | date:'dd MMM yyyy')
+              : 'Not submitted' }}
+            </span>
+          </div>
+
+          <div class="recent-quiz-result">
+            <strong>
+              {{ attempt.percentage | number:'1.0-1' }}%
+            </strong>
+
+            <span class="quiz-result-status" [class.quiz-passed]="attempt.passed" [class.quiz-failed]="!attempt.passed">
+              {{ attempt.passed ? 'Passed' : 'Failed' }}
+            </span>
+          </div>
+
+        </div>
+
+        }
+
+      </div>
+
+      } @else {
+
+      <div class="quiz-empty-state">
+        <span>📝</span>
+        <h3>No quiz attempts yet</h3>
+        <p>Complete your first quiz to see your performance here.</p>
+      </div>
+
+      }
+
+    </div>
+
+    }
+
+  </section>
+
+
+
+  <!-- Learning Activity Heatmap -->
+  <section class="heatmap-section">
+
+    <div class="heatmap-header">
+      <div>
+        <h2>Learning Consistency</h2>
+        <p>Your learning activity over the last 30 days</p>
+      </div>
+
+      <div class="heatmap-total">
+        <span class="heatmap-total-value">
+          {{ analytics()?.activeDays ?? 0 }}
+        </span>
+        <span>active days</span>
+      </div>
+    </div>
+
+    <div class="heatmap-container">
+
+      <div class="heatmap-grid">
+        @for (day of activityHeatmap(); track day.date) {
+        <div class="heatmap-cell" [class.level-0]="day.intensity === 0" [class.level-1]="day.intensity === 1"
+          [class.level-2]="day.intensity === 2" [class.level-3]="day.intensity === 3"
+          [class.level-4]="day.intensity === 4" [title]="day.date + ' · ' + day.watchedMinutes + ' minutes studied'">
+        </div>
+        }
+      </div>
+
+    </div>
+
+    <div class="heatmap-footer">
+      <span>Less</span>
+
+      <div class="heatmap-legend">
+        <span class="heatmap-cell level-0"></span>
+        <span class="heatmap-cell level-1"></span>
+        <span class="heatmap-cell level-2"></span>
+        <span class="heatmap-cell level-3"></span>
+        <span class="heatmap-cell level-4"></span>
+      </div>
+
+      <span>More</span>
+    </div>
+
+  </section>
+
+
+  <!-- Daily Activity -->
+  <section class="activity-section">
+
+
+    <div class="section-heading">
+      <div>
+        <h2>Daily Learning Activity</h2>
+        <p>Your recorded study time over the last 30 days</p>
+      </div>
+    </div>
+
+    @if (data.dailyActivity.length > 0) {
+    <div class="activity-list">
+
+      @for (day of data.dailyActivity; track day.date) {
+      <div class="activity-row">
+        <div class="activity-date">
+          <strong>{{ day.date | date:'EEE, dd MMM' }}</strong>
+        </div>
+
+        <div class="activity-bar-track">
+          <div class="activity-bar" [style.width.%]="
+  Math.min(100, (day.watchedSeconds / 7200) * 100)
+">
+          </div>
+        </div>  
+
+        <div class="activity-duration">
+          {{ day.watchedMinutes }} min
+        </div>
+      </div>
+      }
+
+    </div>
+    } @else {
+    <div class="empty-activity">
+      <div class="empty-icon">📊</div>
+      <h3>No learning activity yet</h3>
+      <p>Start watching your course lectures to build your learning history.</p>
+    </div>
+    }
+  </section>
+
+  }
+
+</section>

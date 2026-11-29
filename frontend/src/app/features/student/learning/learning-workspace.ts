@@ -89,7 +89,7 @@ interface CourseModule {
   styleUrl: './learning-workspace.css'
 })
 
-export class LearningWorkspace implements OnInit {
+export class LearningWorkspace implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly curriculumService = inject(CurriculumService);
 
@@ -101,6 +101,7 @@ export class LearningWorkspace implements OnInit {
   // Special states for the empty workspace and invalid course selection.
   readonly hasNoEnrollments = signal(false);
   readonly courseNotEnrolled = signal(false);
+  readonly showCourseLibrary = signal(false);
 
   courseTitle = 'Loading course...';
 
@@ -114,6 +115,17 @@ export class LearningWorkspace implements OnInit {
   private progressTimer: ReturnType<typeof setInterval> | null = null;
 
   private isSavingPosition = false;
+
+
+  // Learning activity tracking
+  private lastObservedPlaybackPosition: number | null = null;
+
+  private lastPlaybackSampleAt: number | null = null;
+
+  private isPlaybackTrackingActive = false;
+
+  private isRecordingLearningActivity = false;
+
 
   private youtubeApiPromise: Promise<void> | null = null;
 
@@ -197,46 +209,127 @@ export class LearningWorkspace implements OnInit {
     );
   });
 
+
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      const courseId = Number(params.get('courseId'));
+      const rawCourseId = params.get('courseId');
+      const courseId = rawCourseId === null ? null : Number(rawCourseId);
 
-      if (!courseId || Number.isNaN(courseId)) {
-        this.modules.set([]);
-        this.errorMessage.set('Invalid course ID.');
-        this.loading.set(false);
-        return;
-      }
+      // Stop tracking the previous lecture before changing routes.
+      this.stopProgressTracking();
 
-      this.courseId = courseId;
-
-      // Reset previous course data.
+      // Reset previous course and library state.
+      this.courseId = courseId ?? 0;
       this.modules.set([]);
+      this.enrolledCourses.set([]);
       this.courseProgress.set(null);
       this.enrollmentId.set(null);
       this.enrollmentStatus.set(null);
       this.selectedLectureId.set(0);
       this.expandedModuleId.set(null);
+
+      this.hasNoEnrollments.set(false);
+      this.courseNotEnrolled.set(false);
+      this.showCourseLibrary.set(false);
+
       this.errorMessage.set('');
       this.progressError.set('');
       this.progressSuccess.set('');
       this.loading.set(true);
 
-      this.stopProgressTracking();
+      // No course ID means the student opened the Learning Space library.
+      if (rawCourseId === null) {
+        this.showCourseLibrary.set(true);
+        this.loadEnrollmentAndProgress();
+        return;
+      }
 
-      // Verify enrollment before loading curriculum.
+      // Validate an explicitly supplied course ID.
+      if (
+        courseId === null ||
+        !Number.isInteger(courseId) ||
+        courseId <= 0
+      ) {
+        this.errorMessage.set('Invalid course ID.');
+        this.loading.set(false);
+        return;
+      }
+
+      // Verify enrollment before loading the curriculum.
       this.loadEnrollmentAndProgress();
-
-      this.enrolledCourses.set([]);
-      this.hasNoEnrollments.set(false);
-      this.courseNotEnrolled.set(false);
     });
 
     this.route.queryParamMap.subscribe(params => {
       const lectureId = Number(params.get('lectureId'));
 
-      if (lectureId > 0) {
+      if (lectureId > 0 && this.allLectures().length > 0) {
         this.selectLectureFromRoute(lectureId);
+        console.log("This is from the ngOnInit into the learnign-workspace.ts =========>")
+        console.log(lectureId);
+      }
+    });
+  }
+
+
+  toggleLectureCompletion(): void {
+    const lecture = this.selectedLecture();
+    const enrollmentId = this.enrollmentId();
+
+    if (!lecture || !enrollmentId || this.isSavingProgress()) {
+      return;
+    }
+
+    if (this.enrollmentStatus() !== 'IN_PROGRESS') {
+      this.progressError.set(
+        'Your enrollment is not active for progress updates.'
+      );
+      return;
+    }
+
+    const completed = !lecture.completed;
+
+    this.isSavingProgress.set(true);
+    this.progressError.set('');
+    this.progressSuccess.set('');
+
+    this.progressService.updateLectureProgress(
+      enrollmentId,
+      lecture.id,
+      {
+        lastPositionSeconds: lecture.lastPositionSeconds ?? 0,
+        completed
+      }
+    ).subscribe({
+      next: response => {
+        this.modules.update(modules =>
+          modules.map(module => ({
+            ...module,
+            lectures: module.lectures.map(item =>
+              item.id === lecture.id
+                ? {
+                  ...item,
+                  completed: response.status === 'COMPLETED',
+                  lastPositionSeconds: response.lastPositionSeconds
+                }
+                : item
+            )
+          }))
+        );
+
+        this.progressSuccess.set(
+          completed
+            ? 'Lecture marked as completed.'
+            : 'Lecture marked as incomplete.'
+        );
+
+        this.isSavingProgress.set(false);
+        this.loadCourseProgress(enrollmentId);
+      },
+      error: error => {
+        this.progressError.set(
+          error.error?.message || 'Unable to update lecture progress.'
+        );
+        this.isSavingProgress.set(false);
       }
     });
   }
@@ -255,6 +348,7 @@ export class LearningWorkspace implements OnInit {
     return this.getLessonNumber(this.selectedLectureId());
   }
 
+
   initializeYoutubePlayer(): void {
     const lecture = this.selectedLecture();
     const iframe = this.youtubeFrame?.nativeElement;
@@ -263,44 +357,39 @@ export class LearningWorkspace implements OnInit {
       return;
     }
 
+    const videoId = lecture.youtubeVideoId;
+    const startPosition = Math.max(0, lecture.lastPositionSeconds ?? 0);
+
     this.loadYoutubeApi()
       .then(() => {
         if (!window.YT || iframe !== this.youtubeFrame?.nativeElement) {
           return;
         }
 
+        // Player already exists: load the newly selected lecture.
         if (this.youtubePlayer) {
-          if (this.currentPlayerVideoId !== lecture.youtubeVideoId) {
+          if (this.currentPlayerVideoId !== videoId) {
             this.stopProgressTracking();
-            this.savePlaybackPosition();
 
-            this.currentPlayerVideoId = lecture.youtubeVideoId;
+            this.youtubePlayer.loadVideoById(
+              videoId,
+              startPosition
+            );
 
-            const videoId = lecture.youtubeVideoId;
-
-            if (this.currentPlayerVideoId !== videoId && videoId) {
-              this.stopProgressTracking();
-
-              this.currentPlayerVideoId = videoId;
-
-              this.youtubePlayer.loadVideoById(
-                videoId,
-                lecture.lastPositionSeconds
-              );
-            }
+            this.currentPlayerVideoId = videoId;
           }
 
           return;
         }
 
-        this.currentPlayerVideoId = lecture.youtubeVideoId;
+        // Create the YouTube player for the first lecture.
+        this.currentPlayerVideoId = videoId;
 
         this.youtubePlayer = new window.YT.Player(iframe, {
           events: {
             onReady: (event) => {
-              if (lecture.lastPositionSeconds > 0) {
-                event.target.seekTo(lecture.lastPositionSeconds, true);
-              }
+              // Explicitly restore the saved position, or start at zero.
+              event.target.seekTo(startPosition, true);
             },
             onStateChange: (event) => {
               this.handleYoutubeStateChange(event);
@@ -313,20 +402,174 @@ export class LearningWorkspace implements OnInit {
       });
   }
 
-  switchCourse(courseId: number): void {
-    const enrollment = this.enrolledCourses().find(
-      item => Number(item.courseId) === Number(courseId)
-    );
 
-    if (!enrollment || courseId === this.courseId) {
+  private trackLearningTime(): void {
+    if (!this.isPlaybackTrackingActive) return;
+
+    const player = this.youtubePlayer;
+    const lecture = this.selectedLecture();
+    const enrollmentId = this.enrollmentId();
+
+    if (!player || !lecture || !enrollmentId) return;
+
+    const currentPosition = player.getCurrentTime();
+    const currentTime = Date.now();
+
+    if (!Number.isFinite(currentPosition)) return;
+
+    // Reset the baseline when the tab is hidden.
+    if (document.visibilityState !== 'visible') {
+      this.lastObservedPlaybackPosition = currentPosition;
+      this.lastPlaybackSampleAt = currentTime;
       return;
     }
 
-    // Save the currently selected lecture before switching courses.
-    this.prepareLectureChange();
+    if (
+      this.lastObservedPlaybackPosition === null ||
+      this.lastPlaybackSampleAt === null
+    ) {
+      this.lastObservedPlaybackPosition = currentPosition;
+      this.lastPlaybackSampleAt = currentTime;
+      return;
+    }
 
-    this.router.navigate(['/student/learning', courseId]);
+    const elapsedSeconds =
+      (currentTime - this.lastPlaybackSampleAt) / 1000;
+
+    const videoPositionChange =
+      currentPosition - this.lastObservedPlaybackPosition;
+
+    // Always move the baseline forward.
+    this.lastObservedPlaybackPosition = currentPosition;
+    this.lastPlaybackSampleAt = currentTime;
+
+    // Ignore unusually long intervals, backward seeks and large forward seeks.
+    if (
+      elapsedSeconds < 1 ||
+      elapsedSeconds > 25 ||
+      videoPositionChange <= 0 ||
+      videoPositionChange > elapsedSeconds * 2.5 + 2
+    ) {
+      return;
+    }
+
+    const watchedSeconds = Math.floor(elapsedSeconds);
+
+    if (watchedSeconds <= 0) return;
+
+    // Keep activity associated with the correct lecture.
+    const existingActivity = this.pendingLearningActivities.find(
+      activity =>
+        activity.enrollmentId === enrollmentId &&
+        activity.lectureId === lecture.id
+    );
+
+    if (existingActivity) {
+      existingActivity.watchedSeconds += watchedSeconds;
+    } else {
+      this.pendingLearningActivities.push({
+        enrollmentId,
+        lectureId: lecture.id,
+        watchedSeconds
+      });
+    }
+
+    this.flushLearningActivity();
   }
+
+
+  private flushLearningActivity(): void {
+    if (
+      this.isRecordingLearningActivity ||
+      this.pendingLearningActivities.length === 0
+    ) {
+      return;
+    }
+
+    const activity = this.pendingLearningActivities[0];
+
+    // Backend accepts a maximum of 30 seconds per request.
+    const secondsToSend = Math.min(activity.watchedSeconds, 30);
+
+    this.isRecordingLearningActivity = true;
+
+    this.progressService.recordLearningActivity(
+      activity.enrollmentId,
+      activity.lectureId,
+      { watchedSeconds: secondsToSend }
+    ).subscribe({
+      next: () => {
+        activity.watchedSeconds -= secondsToSend;
+
+        if (activity.watchedSeconds <= 0) {
+          this.pendingLearningActivities.shift();
+        }
+
+        this.isRecordingLearningActivity = false;
+
+        // Send any remaining queued activity.
+        this.flushLearningActivity();
+      },
+      error: error => {
+        console.error('Failed to record learning activity:', error);
+        this.isRecordingLearningActivity = false;
+        // Keep the activity queued so a later tracking interval can retry.
+      }
+    });
+  }
+
+
+  switchCourse(courseId: number): void {
+    const selectedCourseId = Number(courseId);
+
+    // Validate the selected course ID.
+    if (!Number.isInteger(selectedCourseId) || selectedCourseId <= 0) {
+      console.error('Invalid course ID:', courseId);
+      this.errorMessage.set('Unable to open this course. Invalid course ID.');
+      return;
+    }
+    console.log("This is the Testing purpose ==========>")
+    console.log(selectedCourseId)
+
+
+
+    // Verify that the course belongs to the current student.
+    const enrollment = this.enrolledCourses().find(
+      item => Number(item.courseId) === selectedCourseId
+    );
+
+
+    if (!enrollment) {
+      console.error('Course enrollment not found:', selectedCourseId);
+      this.errorMessage.set('You are not enrolled in this course.');
+      return;
+    }
+
+    // Save playback only when switching from an already-open course.
+    if (this.courseId > 0) {
+      this.prepareLectureChange();
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    // Navigate to the selected course workspace.
+    this.router.navigate(['/student/learning', selectedCourseId])
+      .then(navigated => {
+        console.log("This is the courseId that is neviagated to the learning space selected course id =====>>>>>>")
+        console.log(selectedCourseId)
+        if (!navigated) {
+          this.loading.set(false);
+          this.errorMessage.set('Unable to open the selected course.');
+        }
+      })
+      .catch(error => {
+        console.error('Course navigation failed:', error);
+        this.loading.set(false);
+        this.errorMessage.set('Something went wrong while opening the course.');
+      });
+  }
+
 
   loadCurriculum(): void {
     this.loading.set(true);
@@ -352,17 +595,17 @@ export class LearningWorkspace implements OnInit {
         if (enrollmentId) {
           this.loadSavedLectureProgress(enrollmentId);
           this.loadCourseProgress(enrollmentId);
-        }
+        } else {
+          const firstLecture = this.allLectures()[0];
 
-        const firstLecture = this.allLectures()[0];
-
-        if (firstLecture) {
-          this.selectedLectureId.set(firstLecture.id);
-          this.expandedModuleId.set(
-            mappedModules.find(module =>
-              module.lectures.some(lecture => lecture.id === firstLecture.id)
-            )?.id ?? null
-          );
+          if (firstLecture) {
+            this.selectedLectureId.set(firstLecture.id);
+            this.expandedModuleId.set(
+              mappedModules.find(module =>
+                module.lectures.some(lecture => lecture.id === firstLecture.id)
+              )?.id ?? null
+            );
+          }
         }
 
         this.loading.set(false);
@@ -412,15 +655,22 @@ export class LearningWorkspace implements OnInit {
     return this.youtubeApiPromise;
   }
 
+  private pendingLearningActivities: {
+    enrollmentId: number;
+    lectureId: number;
+    watchedSeconds: number;
+  }[] = [];
+
+
   private loadEnrollmentAndProgress(): void {
     this.progressService.getMyEnrollments().subscribe({
       next: (enrollments: EnrollmentResponse[]) => {
-        // Store all enrollments for the course selector.
         this.enrolledCourses.set(enrollments);
 
         this.hasNoEnrollments.set(enrollments.length === 0);
         this.courseNotEnrolled.set(false);
 
+        // No enrolled courses.
         if (enrollments.length === 0) {
           this.enrollmentId.set(null);
           this.enrollmentStatus.set(null);
@@ -431,8 +681,18 @@ export class LearningWorkspace implements OnInit {
           return;
         }
 
+
+        // Student opened /student/learning without a course ID.
+        // Show the enrolled-course library instead of loading a curriculum.
+        if (this.courseId === 0) {
+          this.showCourseLibrary.set(true);
+          this.loading.set(false);
+          return;
+        }
+
+        // Find the requested course in the student's enrollments.
         const enrollment = enrollments.find(
-          item => Number(item.courseId) === Number(this.courseId)
+          item => Number(item.courseId) === this.courseId
         );
 
         if (!enrollment) {
@@ -446,18 +706,21 @@ export class LearningWorkspace implements OnInit {
           return;
         }
 
+        // Enrollment verified. Now load its curriculum.
         this.enrollmentId.set(enrollment.id);
         this.enrollmentStatus.set(enrollment.status);
 
-        console.log('Selected enrollment:', enrollment);
+        this.showCourseLibrary.set(false);
 
         this.loadCurriculum();
       },
 
-      error: (error) => {
+      error: error => {
         console.error('Failed to load enrollments:', error);
 
+        this.enrolledCourses.set([]);
         this.modules.set([]);
+
         this.errorMessage.set(
           'Unable to verify your enrollment. Please try again.'
         );
@@ -466,6 +729,8 @@ export class LearningWorkspace implements OnInit {
       }
     });
   }
+
+
 
   private handleYoutubeStateChange(event: YouTubePlayerEvent): void {
     const states = window.YT?.PlayerState;
@@ -482,15 +747,32 @@ export class LearningWorkspace implements OnInit {
       event.data === states.PAUSED ||
       event.data === states.ENDED
     ) {
+      // Capture the final playback interval before stopping.
+      this.trackLearningTime();
+
       this.stopProgressTracking();
       this.savePlaybackPosition();
     }
   }
 
   private startProgressTracking(): void {
+
+    this.flushLearningActivity();
+
     this.stopProgressTracking();
 
+    const player = this.youtubePlayer;
+
+    if (!player) {
+      return;
+    }
+
+    this.isPlaybackTrackingActive = true;
+    this.lastObservedPlaybackPosition = player.getCurrentTime();
+    this.lastPlaybackSampleAt = Date.now();
+
     this.progressTimer = setInterval(() => {
+      this.trackLearningTime();
       this.savePlaybackPosition();
     }, 15000);
   }
@@ -500,7 +782,12 @@ export class LearningWorkspace implements OnInit {
       clearInterval(this.progressTimer);
       this.progressTimer = null;
     }
+
+    this.isPlaybackTrackingActive = false;
+    this.lastObservedPlaybackPosition = null;
+    this.lastPlaybackSampleAt = null;
   }
+
 
   private savePlaybackPosition(): void {
     const lecture = this.selectedLecture();
@@ -559,7 +846,13 @@ export class LearningWorkspace implements OnInit {
   }
 
   private prepareLectureChange(): void {
+    // Record the final watched interval before switching lectures.
+    this.trackLearningTime();
+
+    // Save the last YouTube playback position.
     this.savePlaybackPosition();
+
+    // Stop tracking the previous lecture.
     this.stopProgressTracking();
   }
 
@@ -584,12 +877,69 @@ export class LearningWorkspace implements OnInit {
             })
           }))
         );
+
+        const allLectures = this.allLectures();
+
+        // Give priority to a lecture explicitly requested in the URL.
+        const requestedLectureId = Number(
+          this.route.snapshot.queryParamMap.get('lectureId')
+        );
+
+        let targetLecture = allLectures.find(
+          lecture => lecture.id === requestedLectureId
+        );
+
+        // Otherwise, restore the most recently watched unfinished lecture.
+        if (!targetLecture) {
+          const latestProgress = [...savedProgress]
+            .filter(item =>
+              item.lastPositionSeconds > 0 &&
+              item.status !== 'COMPLETED'
+            )
+            .sort(
+              (a, b) =>
+                new Date(b.updatedAt).getTime() -
+                new Date(a.updatedAt).getTime()
+            )[0];
+
+          if (latestProgress) {
+            targetLecture = allLectures.find(
+              lecture => lecture.id === latestProgress.lectureId
+            );
+          }
+        }
+
+        // If no saved lecture exists, choose the first unfinished lecture.
+        if (!targetLecture) {
+          targetLecture =
+            allLectures.find(lecture => !lecture.completed) ??
+            allLectures[0];
+        }
+
+        if (targetLecture) {
+          const targetModule = this.modules().find(module =>
+            module.lectures.some(
+              lecture => lecture.id === targetLecture!.id
+            )
+          );
+
+          this.selectedLectureId.set(targetLecture.id);
+          this.expandedModuleId.set(targetModule?.id ?? null);
+        }
       },
-      error: (error) => {
+
+      error: error => {
         console.error('Lecture progress loading failed:', error);
+
         this.progressError.set(
           'Unable to load saved lecture progress.'
         );
+
+        const firstLecture = this.allLectures()[0];
+
+        if (firstLecture) {
+          this.selectedLectureId.set(firstLecture.id);
+        }
       }
     });
   }
@@ -681,6 +1031,7 @@ export class LearningWorkspace implements OnInit {
   }
 
   ngOnDestroy(): void {
+    this.trackLearningTime()
     this.savePlaybackPosition();
     this.stopProgressTracking();
 

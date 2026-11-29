@@ -5,11 +5,12 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { StudentDashboardService } from '../../../core/services/student-dashboard.service';
 import { StudentDashboardResponse } from '../../../core/models/dashboard.models';
 import { DecimalPipe } from '@angular/common';
+import { StudentQuizAnalytics } from '../../../core/models/student-quiz-analytics.model';
 
 @Component({
   selector: 'app-student-dashboard',
   standalone: true,
-  imports: [RouterLink,DecimalPipe],
+  imports: [RouterLink, DecimalPipe],
   templateUrl: './student-dashboard.html'
 })
 export class StudentDashboard implements OnInit {
@@ -20,6 +21,10 @@ export class StudentDashboard implements OnInit {
   readonly dashboard = signal<StudentDashboardResponse | null>(null);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+
+  readonly quizAnalytics = signal<StudentQuizAnalytics | null>(null);
+  readonly quizAnalyticsLoading = signal(true);
+  readonly quizAnalyticsError = signal('');
 
   readonly stats = computed(() => {
     const data = this.dashboard();
@@ -66,6 +71,49 @@ export class StudentDashboard implements OnInit {
 
   ngOnInit(): void {
     this.loadDashboard();
+    this.loadQuizAnalytics();
+  }
+
+  formatQuizDate(date: string | null): string {
+    if (!date) {
+      return 'Submission date unavailable';
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return 'Submission date unavailable';
+    }
+
+    return new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    }).format(parsedDate);
+  }
+
+  loadQuizAnalytics(): void {
+    this.quizAnalyticsLoading.set(true);
+    this.quizAnalyticsError.set('');
+
+    this.dashboardService.getQuizAnalytics().subscribe({
+      next: (response) => {
+        this.quizAnalytics.set(response);
+        this.quizAnalyticsLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Quiz Analytics API error:', error);
+
+        this.quizAnalyticsError.set(
+          error?.error?.message ??
+          'Unable to load quiz analytics.'
+        );
+
+        this.quizAnalyticsLoading.set(false);
+      }
+    });
   }
 
   loadDashboard(): void {

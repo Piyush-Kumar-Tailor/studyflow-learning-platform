@@ -47,6 +47,17 @@ public class CourseReviewController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // Get the authenticated user's review for a specific course
+    @GetMapping("/courses/{courseId}/reviews/me")
+    public ResponseEntity<CourseReviewResponse> getMyCourseReview(
+            @AuthenticationPrincipal AppUser user,
+            @PathVariable Long courseId
+    ) {
+        return reviewService.getMyCourseReview(courseId, user.getId())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     // Get paginated reviews for a course
     @GetMapping("/courses/{courseId}/reviews")
     public ResponseEntity<Page<CourseReviewResponse>> getCourseReviews(

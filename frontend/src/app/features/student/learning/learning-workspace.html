@@ -40,44 +40,103 @@
       <span>Grow</span>
     </div>
   </div>
+
 </section>
-} @else if (!loading() && courseNotEnrolled()) {
-<section class="learning-empty-state">
-  <div class="empty-state-content">
-    <div class="empty-state-illustration">
-      <div class="empty-state-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
-        </svg>
+
+} @else if (!loading() && showCourseLibrary()) {
+
+<section class="learning-studio space-y-7">
+
+  <!-- Library heading -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-widest text-primary">
+        YOUR LEARNING SPACE
+      </span>
+
+      <h1 class="mt-2 text-3xl font-bold text-foreground">
+        My Enrolled Courses
+      </h1>
+
+      <p class="mt-2 text-sm text-muted">
+        Continue where you left off and keep making progress.
+      </p>
+    </div>
+
+    <span class="rounded-full bg-surface-secondary px-4 py-2 text-sm font-semibold text-foreground">
+      {{ enrolledCourses().length }}
+      {{ enrolledCourses().length === 1 ? 'Course' : 'Courses' }}
+    </span>
+  </div>
+
+  <!-- Enrolled course cards -->
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+
+    @for (enrollment of enrolledCourses(); track enrollment.id) {
+
+    <article
+      class="group flex flex-col overflow-hidden rounded-2xl border border-default bg-surface transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+
+      <!-- Course card header -->
+      <div
+        class="flex min-h-36 items-center justify-center bg-gradient-to-br from-indigo-600 to-violet-700 p-6 text-white">
+        <div class="text-center">
+          <span class="text-4xl">📚</span>
+
+          <p class="mt-3 text-xs font-semibold uppercase tracking-widest text-white/75">
+            STUDYFLOW COURSE
+          </p>
+        </div>
       </div>
-    </div>
 
-    <span class="empty-state-eyebrow">LET'S GET YOU BACK ON TRACK</span>
-    <h1>This course isn't in your learning list.</h1>
-    <p>
-      Choose one of your enrolled courses below to continue learning.
-    </p>
+      <!-- Course details -->
+      <div class="flex flex-1 flex-col p-5">
 
-    <div class="not-enrolled-course-list">
-      @for (enrollment of enrolledCourses(); track enrollment.id) {
-      <button type="button" class="not-enrolled-course" (click)="switchCourse(enrollment.courseId)">
-        <span class="not-enrolled-course-icon">▶</span>
-        <span class="not-enrolled-course-name">
+        <h2 class="text-lg font-bold text-foreground">
           {{ enrollment.courseTitle }}
-        </span>
-        <span aria-hidden="true">→</span>
-      </button>
-      }
-    </div>
+        </h2>
 
-    <a routerLink="/student/courses" class="empty-state-secondary-link">
+        <div class="mt-3">
+          <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+            [class.bg-emerald-100]="enrollment.status === 'COMPLETED'"
+            [class.text-emerald-700]="enrollment.status === 'COMPLETED'"
+            [class.bg-blue-100]="enrollment.status === 'IN_PROGRESS'"
+            [class.text-blue-700]="enrollment.status === 'IN_PROGRESS'">
+            {{ enrollment.status === 'COMPLETED' ? 'Completed' : 'In Progress' }}
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm text-muted">
+          Open your course to access lectures, track progress and continue learning.
+        </p>
+
+        <button type="button"
+          class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white transition hover:opacity-90"
+          (click)="switchCourse(enrollment.courseId)">
+          Open Course
+          <span aria-hidden="true">→</span>
+        </button>
+
+      </div>
+    </article>
+
+    }
+
+  </div>
+
+  <!-- Explore more courses -->
+  <div class="border-t border-default pt-6">
+    <a routerLink="/student/courses"
+      class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
       Explore more courses
+      <span aria-hidden="true">→</span>
     </a>
   </div>
+
 </section>
+
 } @else {
+
 
 <div class="learning-studio space-y-7">
 
@@ -352,13 +411,7 @@
                 <div class="completion-icon" [class.completion-icon-done]="selectedLecture()?.completed">
                   {{ selectedLecture()?.completed ? '✓' : '◎' }}
                 </div>
-                <div class="mt-3 rounded-xl border border-border bg-surface-secondary p-3 text-xs">
-                  <p>Enrollment ID: {{ enrollmentId() }}</p>
-                  <p>Enrollment Status: {{ enrollmentStatus() }}</p>
-                  <p>Selected Lecture: {{ selectedLecture()?.id }}</p>
-                  <p>Already Completed: {{ selectedLecture()?.completed }}</p>
-                  <p>Saving: {{ isSavingProgress() }}</p>
-                </div>
+                
                 <div>
                   <p class="text-sm font-bold">
                     {{ selectedLecture()?.completed ? 'Lesson completed!' : 'Finished this lesson?' }}
@@ -371,9 +424,8 @@
                 </div>
               </div>
 
-              <button type="button" (click)="markAsCompleted()" [disabled]="
+              <button type="button" (click)="toggleLectureCompletion()" [disabled]="
     !selectedLecture() ||
-    selectedLecture()?.completed ||
     isSavingProgress() ||
     !enrollmentId() ||
     enrollmentStatus() !== 'IN_PROGRESS'
@@ -383,7 +435,7 @@
                 @if (isSavingProgress()) {
                 Saving...
                 } @else if (selectedLecture()?.completed) {
-                ✓ Completed
+                Mark as Incomplete
                 } @else {
                 Mark as Completed
                 }

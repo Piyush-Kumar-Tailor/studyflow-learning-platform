@@ -1,244 +1,534 @@
 
-<div class="min-h-screen bg-background px-4 py-6 sm:px-6 lg:px-8">
-  <div class="mx-auto max-w-6xl">
+<div class="arena-shell min-h-screen px-4 py-6 sm:px-6 lg:px-8">
 
-    @if (!submitted()) {
-      <!-- Header -->
-      <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+  <div class="arena-glow arena-glow-one"></div>
+  <div class="arena-glow arena-glow-two"></div>
+
+  <div class="relative z-10 mx-auto max-w-7xl">
+
+    <!-- LOADING -->
+    @if (loading()) {
+      <section class="arena-glass mx-auto max-w-xl rounded-[2rem] p-12 text-center">
+        <div class="loading-orbit mx-auto">
+          <div class="loading-orbit-core">✦</div>
+        </div>
+        <h2 class="mt-8 text-2xl font-black text-white">
+          Preparing your challenge
+        </h2>
+        <p class="mt-3 text-sm text-white/55">
+          Your next learning adventure is almost ready...
+        </p>
+      </section>
+    }
+
+    <!-- ERROR -->
+    @else if (errorMessage()) {
+      <section class="arena-glass mx-auto max-w-xl rounded-[2rem] p-10 text-center">
+        <div class="mx-auto flex size-20 items-center justify-center rounded-3xl bg-rose-500/15 text-4xl">
+          ⚠️
+        </div>
+        <h1 class="mt-6 text-3xl font-black text-white">
+          Challenge unavailable
+        </h1>
+        <p class="mt-3 leading-relaxed text-white/60">
+          {{ errorMessage() }}
+        </p>
+        <a routerLink="/student/dashboard" class="arena-button mt-8 inline-flex">
+          Return to dashboard →
+        </a>
+      </section>
+    }
+
+    <!-- QUIZ IN PROGRESS -->
+    @else if (!submitted() && (!timeExpired() || submitting())) {
+
+      <!-- TOP HEADER -->
+      <header class="mb-8 flex flex-wrap items-center justify-between gap-5">
+
         <div>
-          <a routerLink="/student/courses"
-             class="mb-3 inline-flex items-center gap-2 text-sm text-muted hover:text-primary">
-            ← Back to courses
+          <a routerLink="/student/courses" class="arena-back-link">
+            ← Leave challenge
           </a>
-          <h1 class="text-2xl font-bold text-foreground sm:text-3xl">
-            {{ quizTitle }}
-          </h1>
-          <p class="mt-1 text-sm text-muted">
-            Test your understanding of Java fundamentals.
-          </p>
-        </div>
 
-        <div class="rounded-2xl border border-border bg-surface px-5 py-3 shadow-sm">
-          <p class="text-xs font-medium text-muted">TIME REMAINING</p>
-          <p class="mt-1 text-2xl font-bold tabular-nums"
-             [class.text-danger]="remainingSeconds() < 60"
-             [class.text-foreground]="remainingSeconds() >= 60">
-            {{ formatTime() }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Progress -->
-      <div class="mb-6 rounded-2xl border border-border bg-surface p-4">
-        <div class="mb-2 flex justify-between text-sm">
-          <span class="font-semibold text-foreground">Quiz progress</span>
-          <span class="text-muted">
-            {{ answeredCount() }} / {{ questions.length }} answered
-          </span>
-        </div>
-        <div class="h-2 overflow-hidden rounded-full bg-surface-secondary">
-          <div class="h-full rounded-full bg-primary transition-all duration-300"
-               [style.width.%]="progress()">
+          <div class="mt-4 flex items-center gap-3">
+            <div class="arena-brand-icon">✦</div>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">
+                STUDYFLOW ARENA
+              </p>
+              <h1 class="mt-1 text-2xl font-black text-white sm:text-3xl">
+                {{ quizTitle() }}
+              </h1>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="grid gap-6 lg:grid-cols-[1fr_280px]">
+        <div class="timer-card" [class.timer-danger]="remainingSeconds() < 60">
+          <span class="timer-icon">◷</span>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+              TIME REMAINING
+            </p>
+            <p class="timer-value">{{ formatTime() }}</p>
+          </div>
+        </div>
 
-        <!-- Question panel -->
-        <section class="rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-8">
-          <div class="mb-7 flex items-center justify-between">
-            <span class="rounded-full bg-brand-tint px-3 py-1.5 text-xs font-bold text-primary">
-              QUESTION {{ currentIndex() + 1 }} OF {{ questions.length }}
-            </span>
-            <span class="text-sm text-muted">1 mark</span>
+      </header>
+
+      <!-- PROGRESS HERO -->
+      <section class="arena-glass mb-7 overflow-hidden rounded-[2rem] p-5 sm:p-7">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">
+              YOUR JOURNEY
+            </p>
+            <h2 class="mt-1 text-xl font-black text-white">
+              Keep your momentum going!
+            </h2>
           </div>
 
-          <h2 class="mb-8 text-xl font-semibold leading-relaxed text-foreground sm:text-2xl">
-            {{ currentQuestion().question }}
-          </h2>
+          <div class="text-right">
+            <p class="text-3xl font-black text-white">
+              {{ answeredCount() }}<span class="text-white/35">/{{ questions().length }}</span>
+            </p>
+            <p class="text-xs text-white/50">Questions answered</p>
+          </div>
+        </div>
 
-          <div class="space-y-3">
-            @for (option of currentQuestion().options; track $index) {
+        <div class="arena-progress-track mt-6">
+          <div class="arena-progress-fill" [style.width.%]="progress()"></div>
+        </div>
+
+        <div class="mt-3 flex justify-between text-xs text-white/45">
+          <span>Challenge progress</span>
+          <span>{{ progress() | number:'1.0-0' }}% completed</span>
+        </div>
+
+      </section>
+
+      @if (currentQuestion(); as question) {
+
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+
+          <!-- MAIN QUESTION -->
+          <main class="arena-question-panel rounded-[2rem] p-5 sm:p-8">
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+
+              <span class="arena-chip">
+                <span class="arena-chip-dot"></span>
+                QUESTION {{ currentIndex() + 1 }} / {{ questions().length }}
+              </span>
+
+              <span class="arena-marks">
+                ✧ {{ question.marks }} marks
+              </span>
+
+            </div>
+
+            <div class="my-8">
+              <p class="text-xs font-bold uppercase tracking-[0.25em] text-violet-300/80">
+                THINK. UNDERSTAND. ANSWER.
+              </p>
+
+              <h2 class="mt-5 text-2xl font-black leading-relaxed text-white sm:text-3xl">
+                {{ question.questionText }}
+              </h2>
+            </div>
+
+            <div class="space-y-4">
+
+              @for (option of question.options; track option.id; let i = $index) {
+
+                <button
+                  type="button"
+                  (click)="selectAnswer(option.id)"
+                  [disabled]="timeExpired() || submitting()"
+                  [class.option-selected]="isSelected(option.id)"
+                  [attr.aria-pressed]="isSelected(option.id)"
+                  class="arena-option group">
+
+                  <span class="option-letter">
+                    {{ ['A', 'B', 'C', 'D', 'E', 'F'][i] }}
+                  </span>
+
+                  <span class="min-w-0 flex-1 text-left text-sm font-semibold leading-relaxed sm:text-base">
+                    {{ option.optionText }}
+                  </span>
+
+                  @if (isSelected(option.id)) {
+                    <span class="option-check">✓</span>
+                  } @else {
+                    <span class="option-arrow">↗</span>
+                  }
+
+                </button>
+
+              }
+
+            </div>
+
+            <!-- NAVIGATION -->
+            <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7">
+
               <button
                 type="button"
-                (click)="selectAnswer($index)"
-                class="flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition"
-                [class.border-primary]="isSelected($index)"
-                [class.bg-brand-tint]="isSelected($index)"
-                [class.border-border]="!isSelected($index)"
-                [class.hover:border-primary]="!isSelected($index)"
-                [attr.aria-pressed]="isSelected($index)">
-
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl border text-sm font-bold"
-                      [class.border-primary]="isSelected($index)"
-                      [class.bg-primary]="isSelected($index)"
-                      [class.text-primary-foreground]="isSelected($index)"
-                      [class.border-border]="!isSelected($index)"
-                      [class.text-muted]="!isSelected($index)">
-                  {{ ['A', 'B', 'C', 'D'][$index] }}
-                </span>
-
-                <span class="font-medium text-foreground">
-                  {{ option }}
-                </span>
-
-                @if (isSelected($index)) {
-                  <span class="ml-auto text-primary">✓</span>
-                }
+                (click)="previousQuestion()"
+                [disabled]="currentIndex() === 0 || submitting()"
+                class="arena-secondary-button">
+                ← Previous
               </button>
+
+              @if (currentIndex() < questions().length - 1) {
+
+                <button
+                  type="button"
+                  (click)="nextQuestion()"
+                  [disabled]="submitting()"
+                  class="arena-button">
+                  Next question →
+                </button>
+
+              } @else {
+
+                <button
+                  type="button"
+                  (click)="submitQuiz()"
+                  [disabled]="submitting() || !allQuestionsAnswered()"
+                  class="arena-submit-button">
+                  {{ submitting() ? 'Submitting...' : 'Finish challenge ✦' }}
+                </button>
+
+              }
+
+            </div>
+
+            @if (submitError()) {
+              <p class="mt-5 rounded-2xl border border-rose-400/20 bg-rose-500/10 p-4 text-sm text-rose-200">
+                {{ submitError() }}
+              </p>
             }
-          </div>
 
-          <div class="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-            <button
-              type="button"
-              (click)="previousQuestion()"
-              [disabled]="currentIndex() === 0"
-              class="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-surface-secondary disabled:cursor-not-allowed disabled:opacity-40">
-              ← Previous
-            </button>
+            @if (submitting()) {
+              <div class="mt-5 rounded-2xl border border-violet-400/20 bg-violet-500/10 p-4 text-sm text-violet-100">
+                <span class="animate-pulse">✦</span>
+                Your answers are being evaluated. Please wait...
+              </div>
+            }
 
-            @if (currentIndex() < questions.length - 1) {
-              <button
-                type="button"
-                (click)="nextQuestion()"
-                class="sf-primary-button">
-                Next question →
-              </button>
-            } @else {
+          </main>
+
+          <!-- SIDEBAR -->
+          <aside class="space-y-5">
+
+            <section class="arena-glass rounded-[2rem] p-6">
+
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-white">Your journey</h3>
+                <span class="text-xl">✧</span>
+              </div>
+
+              <p class="mt-2 text-sm text-white/45">
+                Jump between questions anytime.
+              </p>
+
+              <div class="mt-6 grid grid-cols-5 gap-3">
+
+                @for (item of questions(); track item.id; let i = $index) {
+
+                  <button
+                    type="button"
+                    (click)="goToQuestion(i)"
+                    [disabled]="submitting()"
+                    class="arena-question-number"
+                    [class.question-current]="currentIndex() === i"
+                    [class.question-answered]="currentIndex() !== i && selectedAnswers()[item.id] !== undefined"
+                    [class.question-unanswered]="currentIndex() !== i && selectedAnswers()[item.id] === undefined">
+
+                    {{ i + 1 }}
+
+                  </button>
+
+                }
+
+              </div>
+
+              <div class="mt-7 space-y-3 border-t border-white/10 pt-6">
+
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-white/55">Answered</span>
+                  <span class="font-bold text-emerald-300">{{ answeredCount() }}</span>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-white/55">Unanswered</span>
+                  <span class="font-bold text-amber-300">
+                    {{ questions().length - answeredCount() }}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-white/55">Remaining</span>
+                  <span class="font-bold text-white">
+                    {{ questions().length - currentIndex() - 1 }}
+                  </span>
+                </div>
+
+              </div>
+
+              <div class="mt-6 rounded-2xl bg-violet-500/10 p-4">
+                <p class="text-sm font-bold text-violet-200">
+                  ✦ Keep going!
+                </p>
+                <p class="mt-2 text-xs leading-relaxed text-white/50">
+                  Every question is an opportunity to strengthen your knowledge.
+                </p>
+              </div>
+
               <button
                 type="button"
                 (click)="submitQuiz()"
-                class="rounded-xl bg-success px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90">
-                Submit quiz
+                [disabled]="submitting() || !allQuestionsAnswered()"
+                class="arena-submit-button mt-6 w-full">
+                {{ submitting() ? 'Submitting...' : 'Submit challenge ✦' }}
               </button>
-            }
-          </div>
-        </section>
 
-        <!-- Question navigator -->
-        <aside class="h-fit rounded-3xl border border-border bg-surface p-5 shadow-sm">
-          <h3 class="font-bold text-foreground">Question navigator</h3>
-          <p class="mt-1 text-sm text-muted">Select a question to visit it.</p>
+              @if (!allQuestionsAnswered()) {
+                <p class="mt-3 text-center text-xs text-white/40">
+                  Answer every question to submit manually.
+                </p>
+              }
 
-          <div class="mt-5 grid grid-cols-5 gap-2">
-            @for (question of questions; track question.id; let i = $index) {
-              <button
-                type="button"
-                (click)="goToQuestion(i)"
-                class="flex aspect-square items-center justify-center rounded-xl border text-sm font-bold transition"
-                [class.border-primary]="currentIndex() === i"
-                [class.bg-primary]="currentIndex() === i"
-                [class.text-primary-foreground]="currentIndex() === i"
-                [class.bg-accent]="currentIndex() !== i && selectedAnswers()[i] !== undefined"
-                [class.border-accent]="currentIndex() !== i && selectedAnswers()[i] !== undefined"
-                [class.text-foreground]="currentIndex() !== i"
-                [class.border-border]="currentIndex() !== i && selectedAnswers()[i] === undefined">
-                {{ i + 1 }}
-              </button>
-            }
-          </div>
+            </section>
 
-          <div class="mt-6 space-y-3 border-t border-border pt-5 text-sm">
-            <div class="flex items-center gap-2">
-              <span class="size-3 rounded bg-accent"></span>
-              <span class="text-muted">Answered</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="size-3 rounded border border-border bg-surface"></span>
-              <span class="text-muted">Not answered</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="size-3 rounded bg-primary"></span>
-              <span class="text-muted">Current question</span>
-            </div>
-          </div>
+          </aside>
 
-          <div class="mt-6 rounded-2xl bg-surface-secondary p-4">
-            <p class="text-sm font-semibold text-foreground">
-              {{ questions.length - answeredCount() }} unanswered
-            </p>
-            <p class="mt-1 text-xs leading-relaxed text-muted">
-              You can review your answers before submitting the quiz.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            (click)="submitQuiz()"
-            class="mt-5 w-full rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
-            Submit quiz
-          </button>
-        </aside>
-      </div>
-    } @else {
-      <!-- Result screen -->
-      <section class="mx-auto max-w-2xl rounded-3xl border border-border bg-surface p-6 text-center shadow-sm sm:p-10">
-        <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-brand-tint text-4xl">
-          {{ percentage() >= 60 ? '🏆' : '📚' }}
         </div>
 
-        <p class="mt-6 text-sm font-bold uppercase tracking-widest text-primary">
-          Quiz completed
-        </p>
-        <h1 class="mt-2 text-3xl font-bold text-foreground">
-          {{ percentage() >= 60 ? 'Great work!' : 'Keep learning!' }}
+      }
+
+    }
+
+    <!-- TIME EXPIRED -->
+    @else if (timeExpired() && !submitted()) {
+
+      <section class="arena-glass mx-auto max-w-xl rounded-[2rem] p-10 text-center">
+
+        <div class="mx-auto flex size-24 items-center justify-center rounded-full bg-amber-400/10 text-5xl">
+          ⏱️
+        </div>
+
+        <h1 class="mt-7 text-3xl font-black text-white">
+          Time is up!
         </h1>
-        <p class="mt-2 text-muted">
-          You have completed {{ quizTitle }}.
+
+        <p class="mt-4 leading-relaxed text-white/60">
+          Your challenge time has ended. We're processing your answers and preparing your result.
         </p>
 
-        <div class="my-8 rounded-3xl bg-brand-tint p-7">
-          <p class="text-sm font-semibold text-primary">YOUR SCORE</p>
-          <p class="mt-2 text-5xl font-extrabold text-foreground">
-            {{ score() }}<span class="text-2xl text-muted">/{{ questions.length }}</span>
+        <div class="mt-8 rounded-2xl bg-violet-500/10 p-5">
+          <div class="arena-loading-bar"></div>
+          <p class="mt-4 text-sm font-semibold text-violet-200">
+            Evaluating your performance...
           </p>
-          <p class="mt-2 text-lg font-bold text-primary">{{ percentage() }}%</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-surface-secondary p-4">
-            <p class="text-2xl font-bold text-success">{{ score() }}</p>
-            <p class="mt-1 text-sm text-muted">Correct answers</p>
-          </div>
-          <div class="rounded-2xl bg-surface-secondary p-4">
-            <p class="text-2xl font-bold text-danger">{{ questions.length - score() }}</p>
-            <p class="mt-1 text-sm text-muted">Incorrect answers</p>
-          </div>
-        </div>
+        @if (submitError()) {
+          <p class="mt-5 text-sm text-rose-300">{{ submitError() }}</p>
+        }
 
-        <div class="mt-8 text-left">
-          <h2 class="mb-4 text-lg font-bold text-foreground">Answer review</h2>
-
-          @for (question of questions; track question.id; let i = $index) {
-            <div class="mb-3 rounded-2xl border border-border p-4">
-              <p class="font-semibold text-foreground">
-                {{ i + 1 }}. {{ question.question }}
-              </p>
-              <p class="mt-2 text-sm"
-                 [class.text-success]="selectedAnswers()[i] === question.correctAnswer"
-                 [class.text-danger]="selectedAnswers()[i] !== question.correctAnswer">
-                Your answer:
-                {{ selectedAnswers()[i] !== undefined
-                  ? question.options[selectedAnswers()[i]]
-                  : 'Not answered' }}
-              </p>
-              <p class="mt-1 text-sm font-medium text-success">
-                Correct answer: {{ question.options[question.correctAnswer] }}
-              </p>
-              <p class="mt-2 text-sm leading-relaxed text-muted">
-                {{ question.explanation }}
-              </p>
-            </div>
-          }
-        </div>
-
-        <a routerLink="/student/dashboard"
-           class="sf-primary-button mt-6 inline-flex justify-center">
-          Back to dashboard
-        </a>
       </section>
+
+    }
+
+    <!-- RESULT -->
+    @else if (submitted() && result(); as quizResult) {
+
+      <section class="arena-result rounded-[2rem] p-6 text-center sm:p-10">
+
+        <div class="result-stars">✦　✧　✦</div>
+
+        <div class="result-trophy mx-auto">
+          {{ quizResult.passed ? '🏆' : '🌱' }}
+        </div>
+
+        <p class="mt-7 text-xs font-black uppercase tracking-[0.35em] text-violet-300">
+          CHALLENGE COMPLETED
+        </p>
+
+        <h1 class="mt-4 text-4xl font-black text-white sm:text-5xl">
+          {{ quizResult.passed ? 'You did it!' : 'Keep growing!' }}
+        </h1>
+
+        <p class="mx-auto mt-4 max-w-xl leading-relaxed text-white/60">
+          You completed {{ quizResult.quizTitle }}.
+          {{ quizResult.passed
+            ? 'Your hard work is paying off. Keep reaching higher!'
+            : 'Every attempt makes you stronger. Keep learning and try again!'
+          }}
+        </p>
+
+        <div class="score-stage mx-auto my-10">
+
+          <div class="score-orbit"></div>
+
+          <div class="score-ring"
+            [style.--score]="quizResult.percentage + '%'">
+
+            <div class="score-ring-inner">
+              <span class="text-xs font-bold uppercase tracking-widest text-white/45">
+                YOUR SCORE
+              </span>
+              <strong>{{ quizResult.percentage }}%</strong>
+              <span class="text-sm text-white/50">
+                {{ quizResult.score }} / {{ quizResult.totalMarks }}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="mx-auto max-w-md rounded-2xl border border-white/10 bg-white/5 p-5">
+
+          <span class="text-xs font-bold uppercase tracking-widest text-white/40">
+            YOUR RESULT
+          </span>
+
+          <p class="mt-3 text-2xl font-black"
+            [class.text-emerald-300]="quizResult.passed"
+            [class.text-amber-300]="!quizResult.passed">
+
+            {{ quizResult.passed ? '✦ PASSED' : '↗ KEEP PRACTICING' }}
+
+          </p>
+
+          <p class="mt-2 text-sm text-white/50">
+            Passing target: {{ quizResult.passingPercentage }}%
+          </p>
+
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-4 sm:grid-cols-3">
+
+          <div class="result-stat">
+            <span class="text-3xl">✓</span>
+            <strong class="text-2xl text-emerald-300">{{ correctAnswersCount() }}</strong>
+            <span>Correct</span>
+          </div>
+
+          <div class="result-stat">
+            <span class="text-3xl">✕</span>
+            <strong class="text-2xl text-rose-300">{{ incorrectAnswersCount() }}</strong>
+            <span>Incorrect / Unanswered</span>
+          </div>
+
+          <div class="result-stat col-span-2 sm:col-span-1">
+            <span class="text-3xl">☷</span>
+            <strong class="text-2xl text-white">{{ quizResult.answers.length }}</strong>
+            <span>Total questions</span>
+          </div>
+
+        </div>
+
+        <!-- ANSWER REVIEW -->
+        <div class="mt-12 text-left">
+
+          <div class="mb-6">
+            <p class="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">
+              LEARN AND IMPROVE
+            </p>
+            <h2 class="mt-2 text-2xl font-black text-white">
+              Your answer breakdown
+            </h2>
+            <p class="mt-2 text-sm text-white/50">
+              Review every answer and understand the correct solution.
+            </p>
+          </div>
+
+          @for (answer of quizResult.answers; track answer.questionId; let i = $index) {
+
+            <article class="result-answer-card mb-4">
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+
+                <span class="text-xs font-bold tracking-widest text-violet-300">
+                  QUESTION {{ i + 1 }}
+                </span>
+
+                <span class="rounded-full px-3 py-1 text-xs font-bold"
+                  [class.bg-emerald-400/10]="answer.correct"
+                  [class.text-emerald-300]="answer.correct"
+                  [class.bg-rose-400/10]="!answer.correct"
+                  [class.text-rose-300]="!answer.correct">
+
+                  {{ answer.correct ? '✓ CORRECT' : '✕ INCORRECT' }}
+
+                </span>
+
+              </div>
+
+              <h3 class="mt-4 font-bold leading-relaxed text-white">
+                {{ answer.questionText }}
+              </h3>
+
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+
+                <div class="answer-review-box">
+                  <span>YOUR ANSWER</span>
+                  <p>{{ answer.selectedOptionText || 'Not answered' }}</p>
+                </div>
+
+                <div class="answer-review-box answer-correct-box">
+                  <span>CORRECT ANSWER</span>
+                  <p>{{ answer.correctOptionText }}</p>
+                </div>
+
+              </div>
+
+              <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-white/40">
+                  Marks earned
+                </span>
+                <strong class="text-sm text-white">
+                  {{ answer.marksAwarded }} / {{ answer.questionMarks }}
+                </strong>
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="mt-10 flex flex-wrap justify-center gap-4">
+
+          <a [routerLink]="['/student/quizzes', quizResult.quizId]"
+            class="arena-button">
+            ↻ Try again
+          </a>
+
+          <a routerLink="/student/quizzes"
+            class="arena-secondary-button">
+            My quiz attempts →
+          </a>
+
+          <a routerLink="/student/dashboard"
+            class="arena-secondary-button">
+            Dashboard
+          </a>
+
+        </div>
+
+        <p class="mt-8 text-sm text-white/35">
+          ✦ Every great learner starts with a single question.
+        </p>
+
+      </section>
+
     }
 
   </div>

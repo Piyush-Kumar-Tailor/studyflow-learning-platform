@@ -142,6 +142,18 @@ public class CourseReviewService {
         reviewRepository.delete(review);
     }
 
+
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<CourseReviewResponse> getMyCourseReview(
+            Long courseId,
+            Long userId
+    ) {
+        return reviewRepository
+                .findByCourseIdAndUserId(courseId, userId)
+                .map(this::toResponse);
+    }
+
     @Transactional(readOnly = true)
     public CourseRatingSummary getCourseRatingSummary(Long courseId) {
         if (!courseRepository.existsById(courseId)) {
@@ -197,7 +209,7 @@ public class CourseReviewService {
                 review.getCourse().getId(),
                 review.getCourse().getTitle(),
                 review.getUser().getId(),
-                null,
+                review.getUser().getName(),
                 review.getRating(),
                 review.getReviewText(),
                 review.getCreatedAt(),

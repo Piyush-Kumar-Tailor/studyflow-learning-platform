@@ -41,16 +41,14 @@
         </p>
       </div>
 
-      <button type="button" aria-label="Close navigation menu"
-        class="ml-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted
-               transition hover:bg-surface-secondary hover:text-foreground lg:hidden"
-        (click)="closeMobileMenu()">
+      <button type="button" aria-label="Close navigation menu" class="ml-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted
+               transition hover:bg-surface-secondary hover:text-foreground lg:hidden" (click)="closeMobileMenu()">
         ✕
       </button>
 
       <!-- Brand underline accent -->
       <div class="pointer-events-none absolute -bottom-px left-6 h-px w-24
-                  bg-gradient-to-r from-primary to-transparent"></div>
+                  bg-linear-to-r from-primary to-transparent"></div>
 
     </div>
 
@@ -58,70 +56,158 @@
     <nav class="flex-1 space-y-7 overflow-y-auto px-4 py-6">
 
       <!-- Learning space -->
-      <div>
-        <p class="mb-3 flex items-center gap-2 px-3 text-[10px] font-bold tracking-[0.18em] text-muted">
-          <span class="h-px w-3 bg-border"></span>
-          LEARNING SPACE
-        </p>
 
-        <div class="space-y-1">
+      <div class="learning-space-nav">
 
+        <!-- Section Heading -->
+        <div class="mb-4 flex items-center gap-2 px-3">
+          <span class="h-px w-4 bg-border"></span>
+          <p class="text-[10px] font-extrabold tracking-[0.2em] text-muted">
+            LEARNING SPACE
+          </p>
+          <span class="h-px flex-1 bg-border/60"></span>
+        </div>
+
+        <div class="space-y-1.5">
+
+          <!-- Dashboard -->
           <a routerLink="/student/dashboard"
             routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
-            [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()" class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5
-                   text-sm font-medium text-muted transition duration-200
-                   before:absolute before:bottom-2 before:left-0
-                   before:top-2 before:w-1 before:scale-y-0
-                   before:rounded-r-full before:bg-primary
-                   before:transition-transform before:duration-300
-                   hover:bg-surface-secondary hover:text-foreground">
+            [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()" class="group relative flex items-center gap-3 overflow-hidden rounded-xl
+             px-3 py-2.5 text-sm font-medium text-muted
+             transition-all duration-300 ease-out
+             before:absolute before:bottom-2 before:left-0 before:top-2
+             before:w-1 before:scale-y-0 before:rounded-r-full
+             before:bg-primary before:transition-transform before:duration-300
+             hover:translate-x-0.5 hover:bg-surface-secondary hover:text-foreground
+             active:scale-[0.98]">
 
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg
-                         bg-surface-secondary text-base transition duration-200
-                         group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary
-                         group-[.active-link]:bg-primary group-[.active-link]:text-white
-                         group-[.active-link]:shadow-md group-[.active-link]:shadow-primary/30">⌂</span>
-            Dashboard
+            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center
+               rounded-xl bg-surface-secondary text-lg
+               transition-all duration-300
+               group-hover:scale-110 group-hover:bg-primary/10
+               group-hover:text-primary
+               group-[.active-link]:scale-105
+               group-[.active-link]:bg-primary
+               group-[.active-link]:text-white
+               group-[.active-link]:shadow-lg
+               group-[.active-link]:shadow-primary/30">
+              ⌂
+            </span>
+
+            <span class="flex-1">Dashboard</span>
+
+            <span class="h-1.5 w-1.5 scale-0 rounded-full bg-primary
+               transition-transform duration-300
+               group-[.active-link]:scale-100">
+            </span>
           </a>
 
+
+          <!-- Explore Courses -->
           <a routerLink="/student/courses"
             routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
-            (click)="closeMobileMenu()" class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5
-                   text-sm font-medium text-muted transition duration-200
-                   before:absolute before:bottom-2 before:left-0
-                   before:top-2 before:w-1 before:scale-y-0
-                   before:rounded-r-full before:bg-primary
-                   before:transition-transform before:duration-300
-                   hover:bg-surface-secondary hover:text-foreground">
+            (click)="closeMobileMenu()" class="group relative flex items-center gap-3 overflow-hidden rounded-xl
+             px-3 py-2.5 text-sm font-medium text-muted
+             transition-all duration-300 ease-out
+             before:absolute before:bottom-2 before:left-0 before:top-2
+             before:w-1 before:scale-y-0 before:rounded-r-full
+             before:bg-primary before:transition-transform before:duration-300
+             hover:translate-x-0.5 hover:bg-surface-secondary hover:text-foreground
+             active:scale-[0.98]">
 
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg
-                         bg-surface-secondary text-base transition duration-200
-                         group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary
-                         group-[.active-link]:bg-primary group-[.active-link]:text-white
-                         group-[.active-link]:shadow-md group-[.active-link]:shadow-primary/30">▤</span>
-            Explore Courses
+            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center
+               rounded-xl bg-surface-secondary text-lg
+               transition-all duration-300
+               group-hover:scale-110 group-hover:bg-primary/10
+               group-hover:text-primary
+               group-[.active-link]:scale-105
+               group-[.active-link]:bg-primary
+               group-[.active-link]:text-white
+               group-[.active-link]:shadow-lg
+               group-[.active-link]:shadow-primary/30">
+              ▤
+            </span>
+
+            <span class="flex-1">Explore Courses</span>
+
+            <span class="h-1.5 w-1.5 scale-0 rounded-full bg-primary
+               transition-transform duration-300
+               group-[.active-link]:scale-100">
+            </span>
           </a>
 
+
+          <!-- My Learning -->
           <a routerLink="/student/learning"
             routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
-            (click)="closeMobileMenu()" class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5
-                   text-sm font-medium text-muted transition duration-200
-                   before:absolute before:bottom-2 before:left-0
-                   before:top-2 before:w-1 before:scale-y-0
-                   before:rounded-r-full before:bg-primary
-                   before:transition-transform before:duration-300
-                   hover:bg-surface-secondary hover:text-foreground">
+            (click)="closeMobileMenu()" class="group relative flex items-center gap-3 overflow-hidden rounded-xl
+             px-3 py-2.5 text-sm font-medium text-muted
+             transition-all duration-300 ease-out
+             before:absolute before:bottom-2 before:left-0 before:top-2
+             before:w-1 before:scale-y-0 before:rounded-r-full
+             before:bg-primary before:transition-transform before:duration-300
+             hover:translate-x-0.5 hover:bg-surface-secondary hover:text-foreground
+             active:scale-[0.98]">
 
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg
-                         bg-surface-secondary text-base transition duration-200
-                         group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary
-                         group-[.active-link]:bg-primary group-[.active-link]:text-white
-                         group-[.active-link]:shadow-md group-[.active-link]:shadow-primary/30">▶</span>
-            My Learning
+            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center
+               rounded-xl bg-surface-secondary text-base
+               transition-all duration-300
+               group-hover:scale-110 group-hover:bg-primary/10
+               group-hover:text-primary
+               group-[.active-link]:scale-105
+               group-[.active-link]:bg-primary
+               group-[.active-link]:text-white
+               group-[.active-link]:shadow-lg
+               group-[.active-link]:shadow-primary/30">
+              ▶
+            </span>
+
+            <span class="flex-1">My Learning</span>
+
+            <span class="h-1.5 w-1.5 scale-0 rounded-full bg-primary
+               transition-transform duration-300
+               group-[.active-link]:scale-100">
+            </span>
+          </a>
+
+
+          <!-- Learning Analytics -->
+          <a routerLink="/student/analytics"
+            routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
+            [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()" class="group relative flex items-center gap-3 overflow-hidden rounded-xl
+             px-3 py-2.5 text-sm font-medium text-muted
+             transition-all duration-300 ease-out
+             before:absolute before:bottom-2 before:left-0 before:top-2
+             before:w-1 before:scale-y-0 before:rounded-r-full
+             before:bg-primary before:transition-transform before:duration-300
+             hover:translate-x-0.5 hover:bg-surface-secondary hover:text-foreground
+             active:scale-[0.98]">
+
+            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center
+               rounded-xl bg-surface-secondary text-base
+               transition-all duration-300
+               group-hover:scale-110 group-hover:bg-primary/10
+               group-hover:text-primary
+               group-[.active-link]:scale-105
+               group-[.active-link]:bg-primary
+               group-[.active-link]:text-white
+               group-[.active-link]:shadow-lg
+               group-[.active-link]:shadow-primary/30">
+              📊
+            </span>
+
+            <span class="flex-1">Learning Analytics</span>
+
+            <span class="h-1.5 w-1.5 scale-0 rounded-full bg-primary
+               transition-transform duration-300
+               group-[.active-link]:scale-100">
+            </span>
           </a>
 
         </div>
       </div>
+
 
       <!-- Practice & revision -->
       <div>
@@ -131,6 +217,7 @@
         </p>
 
         <div class="space-y-1">
+
 
           <a routerLink="/student/quizzes"
             routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
@@ -147,7 +234,7 @@
                          group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary
                          group-[.active-link]:bg-primary group-[.active-link]:text-white
                          group-[.active-link]:shadow-md group-[.active-link]:shadow-primary/30">▣</span>
-            Quizzes & Tests
+            My Quiz Attempts
           </a>
 
           <a routerLink="/student/bookmarks"
@@ -197,8 +284,8 @@
         </p>
 
         <a routerLink="/student/profile"
-          routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100" (click)="closeMobileMenu()"
-          class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5
+          routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
+          (click)="closeMobileMenu()" class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5
                  text-sm font-medium text-muted transition duration-200
                  before:absolute before:bottom-2 before:left-0
                  before:top-2 before:w-1 before:scale-y-0
@@ -225,7 +312,7 @@
                   shadow-lg shadow-primary/20">
 
         <div class="pointer-events-none absolute -right-8 -top-8 -z-10 h-28 w-28
-                    rounded-full border-[18px] border-white/10"></div>
+                    rounded-full border-18 border-white/10"></div>
         <div class="pointer-events-none absolute -bottom-10 -left-6 -z-10 h-24 w-24
                     rounded-full bg-accent/30 blur-2xl"></div>
 
@@ -264,8 +351,7 @@
 
       </div>
 
-      <button type="button" (click)="logout()"
-        class="group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold
+      <button type="button" (click)="logout()" class="group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold
                text-danger transition duration-200 hover:bg-surface-secondary">
         <span class="transition-transform duration-200 group-hover:translate-x-1">↪</span>
         Sign out
@@ -287,7 +373,8 @@
       <div class="flex min-w-0 items-center gap-3">
 
         <button type="button" aria-label="Open navigation menu" class="flex h-11 w-11 items-center justify-center rounded-xl border border-border
-                 text-foreground transition hover:border-primary/30 hover:bg-surface-secondary lg:hidden" (click)="toggleMobileMenu()">
+                 text-foreground transition hover:border-primary/30 hover:bg-surface-secondary lg:hidden"
+          (click)="toggleMobileMenu()">
           ☰
         </button>
 
@@ -305,10 +392,234 @@
 
       <div class="flex shrink-0 items-center gap-2 sm:gap-4">
 
+        <!-- Notifications -->
+        <!-- Notifications -->
+        <div class="relative">
+
+          <!-- Notification Bell -->
+          <button type="button" aria-label="Notifications" [attr.aria-expanded]="showNotifications()"
+            (click)="toggleNotifications()" class="relative flex h-10 w-10 items-center justify-center
+           rounded-xl border border-border bg-surface text-muted
+           transition hover:border-primary/30 hover:bg-surface-secondary
+           hover:text-primary">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M10 21h4" />
+            </svg>
+
+            @if (unreadCount() > 0) {
+            <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center
+               justify-center rounded-full bg-danger px-1 text-[10px]
+               font-bold text-white ring-2 ring-surface">
+              {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+            </span>
+            }
+          </button>
+
+
+          <!-- Notification Dropdown -->
+          @if (showNotifications()) {
+          <div class="fixed left-3 right-3 top-20 z-60 overflow-hidden
+           rounded-2xl border border-border bg-surface shadow-2xl
+           shadow-slate-950/20 animate-in fade-in slide-in-from-top-2
+           duration-200
+           sm:absolute sm:left-auto sm:right-0 sm:top-14
+           sm:w-[min(25rem,calc(100vw-2rem))]">
+
+            <!-- Gradient Accent -->
+            <div class="h-1 w-full bg-linear-to-r from-primary via-accent to-primary"></div>
+
+            <!-- Header -->
+            <div class="flex items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center
+                    rounded-xl bg-primary/10 text-xl text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                    <path d="M10 21h4" />
+                  </svg>
+                </div>
+
+                <div class="min-w-0">
+                  <h3 class="truncate text-base font-extrabold tracking-tight text-foreground">
+                    Notifications
+                  </h3>
+                  <p class="text-xs text-muted">
+                    Stay updated with your learning journey
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                @if (unreadCount() > 0) {
+                <div class="flex shrink-0 flex-col items-end gap-1">
+                  <span class="rounded-full bg-primary/10 px-2.5 py-1
+                 text-xs font-bold text-primary">
+                    {{ unreadCount() }} new
+                  </span>
+
+                  <button type="button" (click)="markAllNotificationsAsRead()" class="text-[10px] font-semibold text-primary
+             transition hover:text-primary/70">
+                    Mark all read
+                  </button>
+                </div>
+                }
+
+                <button type="button" aria-label="Close notifications" (click)="showNotifications.set(false)" class="flex h-8 w-8 items-center justify-center rounded-lg
+                 text-muted transition hover:bg-surface-secondary
+                 hover:text-foreground">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- Notification List -->
+            <div class="max-h-[min(65vh,28rem)] overflow-y-auto overscroll-contain p-3 sm:p-4">
+
+              @if (notificationsLoading()) {
+              <div class="flex flex-col items-center justify-center gap-3 py-12">
+                <div class="h-8 w-8 animate-spin rounded-full border-[3px]
+                      border-primary/20 border-t-primary"></div>
+                <p class="text-sm font-medium text-muted">
+                  Loading your notifications...
+                </p>
+              </div>
+              }
+
+              @else if (notifications().length === 0) {
+              <div class="flex flex-col items-center justify-center rounded-xl
+                    bg-surface-secondary/50 px-5 py-12 text-center">
+                <div class="flex h-16 w-16 items-center justify-center
+                      rounded-2xl bg-primary/10 text-3xl">
+                  🔔
+                </div>
+                <h4 class="mt-4 font-bold text-foreground">
+                  You're all caught up!
+                </h4>
+                <p class="mt-1 max-w-56 text-xs leading-5 text-muted">
+                  No notifications right now. We'll keep you updated on your learning progress.
+                </p>
+              </div>
+              }
+
+              @else {
+              <div class="mb-3 flex items-center justify-between px-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-muted">
+                  Recent activity
+                </p>
+                <span class="text-[11px] text-muted">
+                  {{ notifications().length }} notifications
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                @for (notification of notifications(); track notification.id) {
+                <div class="group relative flex w-full gap-3 overflow-hidden
+         rounded-xl border p-3 text-left transition-all duration-200
+         hover:-translate-y-0.5 hover:shadow-md" [class.border-primary/25]="!notification.read"
+                  [class.bg-primary/5]="!notification.read" [class.border-border]="notification.read"
+                  [class.bg-surface-secondary/40]="notification.read">
+
+                  <!-- Unread Accent -->
+                  @if (!notification.read) {
+                  <span class="absolute bottom-0 left-0 top-0 w-1 bg-primary"></span>
+                  }
+
+                  <!-- Icon -->
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center
+                       rounded-xl text-lg transition
+                       group-hover:scale-105" [class.bg-primary/10]="!notification.read"
+                    [class.text-primary]="!notification.read" [class.bg-surface-secondary]="notification.read"
+                    [class.text-muted]="notification.read">
+                    {{ getNotificationIcon(notification.type) }}
+                  </div>
+
+                  <!-- Content -->
+                  <!-- Notification Content -->
+                  <div class="min-w-0 flex-1">
+                    <button type="button" (click)="markNotificationAsRead(notification)" class="block w-full text-left">
+
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="wrap-break-word text-sm font-bold leading-5 text-foreground">
+                          {{ notification.title }}
+                        </span>
+
+                        @if (!notification.read) {
+                        <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary"></span>
+                        }
+                      </div>
+                      <span class="mt-1 inline-flex rounded-md bg-primary/10 px-2 py-1
+             text-[10px] font-bold uppercase tracking-wide text-primary">
+                        {{ notification.type.replace('_', ' ') }}
+                      </span>
+
+                      <p class="mt-1 wrap-break-word text-xs leading-5 text-muted">
+                        {{ notification.message }}
+                      </p>
+
+                      <p class="mt-2 flex items-center gap-1.5 text-[10px] font-medium text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" class="h-3 w-3">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" />
+                        </svg>
+
+                        {{ notification.createdAt | date:'medium' }}
+                      </p>
+                    </button>
+
+                    <!-- Delete Action -->
+                    <div class="mt-2 flex justify-end">
+                      <button type="button" (click)="deleteNotification(notification.id)" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold
+             text-danger transition hover:bg-danger/10">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                }
+                @if (hasMoreNotifications()) {
+                <button type="button" (click)="loadMoreNotifications()" [disabled]="notificationsLoading()" class="mt-3 flex w-full items-center justify-center gap-2
+           rounded-xl border border-border bg-surface-secondary/50
+           px-4 py-3 text-xs font-bold text-primary
+           transition hover:border-primary/30 hover:bg-primary/5
+           disabled:cursor-not-allowed disabled:opacity-50">
+
+                  @if (notificationsLoading()) {
+                  <span class="h-4 w-4 animate-spin rounded-full border-2
+                   border-primary/20 border-t-primary"></span>
+                  Loading...
+                  } @else {
+                  Load older notifications
+                  <span>↓</span>
+                  }
+                </button>
+                }
+              </div>
+              }
+            </div>
+
+            <!-- Footer -->
+            <div class="border-t border-border bg-surface-secondary/40 px-4 py-3">
+              <p class="text-center text-[11px] font-medium text-muted">
+                Made for your learning journey
+                <span class="text-primary">✦</span>
+                StudyFlow
+              </p>
+            </div>
+
+          </div>
+          }
+
+
+        </div>
+
         <app-theme-toggle />
 
         <div class="hidden h-9 w-px bg-border sm:block"></div>
-
         <div class="flex items-center gap-3 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-1.5
                     transition hover:border-primary/30 hover:shadow-sm sm:pr-4">
 
@@ -329,7 +640,7 @@
 
       <!-- Header bottom gradient line -->
       <div class="pointer-events-none absolute inset-x-0 -bottom-px h-px
-                  bg-gradient-to-r from-transparent via-primary/40 to-transparent"></div>
+                  bg-linear-to-r from-transparent via-primary/40 to-transparent"></div>
 
     </header>
 

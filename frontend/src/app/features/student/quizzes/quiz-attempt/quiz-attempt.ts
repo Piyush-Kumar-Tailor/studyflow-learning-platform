@@ -1,131 +1,202 @@
 
-import { Component, computed, OnDestroy, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal
+} from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
-interface QuizQuestion {
-  id: number;
-  question: string;
-  options: string[];
-  correctAnswer: number;
-  explanation: string;
-}
+import { QuizService } from '../../../../core/services/quiz.service';
+import {
+  QuizQuestion,
+  QuizResultResponse,
+  SubmitQuizRequest
+} from '../../../../core/models/quiz.models';
 
 @Component({
   selector: 'app-quiz-attempt',
   standalone: true,
-  imports: [RouterLink],
-  templateUrl: './quiz-attempt.html'
+  imports: [RouterLink, DecimalPipe],
+  templateUrl: './quiz-attempt.html',
+  styleUrl: './quiz-attempt.css'
 })
 export class QuizAttempt implements OnInit, OnDestroy {
-  readonly quizTitle = 'Java Programming Fundamentals';
-  readonly durationMinutes = 10;
 
-  readonly questions: QuizQuestion[] = [
-    {
-      id: 1,
-      question: 'Which keyword is used to create a class in Java?',
-      options: ['function', 'class', 'struct', 'define'],
-      correctAnswer: 1,
-      explanation: 'The class keyword is used to declare a class in Java.'
-    },
-    {
-      id: 2,
-      question: 'Which of these is not a primitive data type in Java?',
-      options: ['int', 'boolean', 'String', 'char'],
-      correctAnswer: 2,
-      explanation: 'String is a class in Java, not a primitive data type.'
-    },
-    {
-      id: 3,
-      question: 'Which method is the entry point of a standard Java application?',
-      options: ['start()', 'run()', 'main()', 'execute()'],
-      correctAnswer: 2,
-      explanation: 'The main() method is the standard entry point of a Java application.'
-    },
-    {
-      id: 4,
-      question: 'Which concept allows a class to inherit properties from another class?',
-      options: ['Encapsulation', 'Inheritance', 'Abstraction', 'Polymorphism'],
-      correctAnswer: 1,
-      explanation: 'Inheritance allows a class to acquire properties and methods from another class.'
-    },
-    {
-      id: 5,
-      question: 'Which operator is used to compare two values for equality?',
-      options: ['=', '!=', '==', '&&'],
-      correctAnswer: 2,
-      explanation: 'The == operator compares two values for equality.'
-    }
-  ];
+  private readonly route = inject(ActivatedRoute);
+  private readonly quizService = inject(QuizService);
+
+  readonly quizTitle = signal('Loading quiz...');
+  readonly questions = signal<QuizQuestion[]>([]);
+
+  readonly attemptId = signal<number | null>(null);
+  readonly expiresAt = signal<string | null>(null);
 
   readonly currentIndex = signal(0);
   readonly selectedAnswers = signal<Record<number, number>>({});
+
+  readonly loading = signal(true);
+  readonly submitting = signal(false);
   readonly submitted = signal(false);
-  readonly remainingSeconds = signal(this.durationMinutes * 60);
+
+  readonly errorMessage = signal('');
+  readonly submitError = signal('');
+
+  readonly remainingSeconds = signal(0);
+  readonly timeExpired = signal(false);
+
+  readonly result = signal<QuizResultResponse | null>(null);
+
+
+  readonly correctAnswersCount = computed(
+
+    () => this.result()?.answers.filter(answer => answer.correct).length ?? 0
+  );
+  readonly incorrectAnswersCount = computed(
+    () => this.result()?.answers.filter(answer => !answer.correct).length ?? 0
+  );
+
 
   private timerId?: ReturnType<typeof setInterval>;
 
   readonly currentQuestion = computed(
-    () => this.questions[this.currentIndex()]
+    () => this.questions()[this.currentIndex()] ?? null
   );
 
   readonly answeredCount = computed(
     () => Object.keys(this.selectedAnswers()).length
   );
 
-  readonly progress = computed(
-    () => (this.answeredCount() / this.questions.length) * 100
-  );
+  readonly progress = computed(() => {
+    const total = this.questions().length;
 
-  readonly score = computed(() =>
-    this.questions.reduce((total, question, index) => {
-      return total +
-        (this.selectedAnswers()[index] === question.correctAnswer ? 1 : 0);
-    }, 0)
-  );
+    return total > 0
+      ? (this.answeredCount() / total) * 100
+      : 0;
+  });
 
-  readonly percentage = computed(() =>
-    Math.round((this.score() / this.questions.length) * 100)
+  readonly allQuestionsAnswered = computed(
+    () => this.questions().length > 0 &&
+      this.answeredCount() === this.questions().length
   );
 
   ngOnInit(): void {
-    this.timerId = setInterval(() => {
-      if (this.submitted()) {
-        this.stopTimer();
-        return;
-      }
-
-      if (this.remainingSeconds() <= 1) {
-        this.remainingSeconds.set(0);
-        this.submitQuiz();
-        return;
-      }
-
-      this.remainingSeconds.update(seconds => seconds - 1);
-    }, 1000);
+    this.loadQuizAttempt();
   }
 
   ngOnDestroy(): void {
     this.stopTimer();
   }
 
-  selectAnswer(optionIndex: number): void {
-    if (this.submitted()) return;
+  private loadQuizAttempt(): void {
+    const quizId = Number(this.route.snapshot.paramMap.get('quizId'));
 
-    const questionIndex = this.currentIndex();
+    if (!Number.isInteger(quizId) || quizId <= 0) {
+      this.errorMessage.set('Invalid quiz ID.');
+      this.loading.set(false);
+      return;
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    this.quizService.startAttempt(quizId).subscribe({
+      next: response => {
+        this.attemptId.set(response.attemptId);
+        this.quizTitle.set(response.quizTitle);
+        this.questions.set(response.questions);
+        this.expiresAt.set(response.expiresAt);
+
+        this.currentIndex.set(0);
+        this.selectedAnswers.set({});
+
+        this.loading.set(false);
+        this.startTimer(response.expiresAt);
+      },
+      error: error => {
+        console.error('Failed to start quiz attempt:', error);
+
+        this.errorMessage.set(
+          error.error?.message ||
+          'Unable to start this quiz. It may be unavailable or you may already have an active attempt.'
+        );
+
+        this.loading.set(false);
+      }
+    });
+  }
+
+  private startTimer(expiresAt: string): void {
+    this.stopTimer();
+
+    const expiryTime = new Date(expiresAt).getTime();
+
+    if (Number.isNaN(expiryTime)) {
+      this.errorMessage.set('Invalid quiz expiry time received.');
+      return;
+    }
+
+    const updateRemainingTime = () => {
+      const remaining = Math.max(
+        0,
+        Math.ceil((expiryTime - Date.now()) / 1000)
+      );
+
+      this.remainingSeconds.set(remaining);
+
+      if (remaining <= 0) {
+        this.timeExpired.set(true);
+        this.stopTimer();
+        this.submitQuiz(true);
+      }
+    };
+
+    updateRemainingTime();
+
+    if (this.remainingSeconds() > 0) {
+      this.timerId = setInterval(updateRemainingTime, 1000);
+    }
+  }
+
+  selectAnswer(optionId: number): void {
+    if (this.submitted() || this.timeExpired()) {
+      return;
+    }
+
+    const question = this.currentQuestion();
+
+    if (!question) {
+      return;
+    }
 
     this.selectedAnswers.update(answers => ({
       ...answers,
-      [questionIndex]: optionIndex
+      [question.id]: optionId
     }));
   }
 
-  isSelected(optionIndex: number): boolean {
-    return this.selectedAnswers()[this.currentIndex()] === optionIndex;
+  isSelected(optionId: number): boolean {
+    const question = this.currentQuestion();
+
+    if (!question) {
+      return false;
+    }
+
+    return this.selectedAnswers()[question.id] === optionId;
   }
 
   goToQuestion(index: number): void {
-    if (index < 0 || index >= this.questions.length || this.submitted()) return;
+    if (
+      index < 0 ||
+      index >= this.questions().length ||
+      this.submitted()
+    ) {
+      return;
+    }
+
     this.currentIndex.set(index);
   }
 
@@ -137,11 +208,57 @@ export class QuizAttempt implements OnInit, OnDestroy {
     this.goToQuestion(this.currentIndex() - 1);
   }
 
-  submitQuiz(): void {
-    if (this.submitted()) return;
+  submitQuiz(isAutomatic = false): void {
+    if (
+      this.submitted() ||
+      this.submitting() ||
+      (this.timeExpired() && !isAutomatic)
+    ) {
+      return;
+    }
 
-    this.submitted.set(true);
-    this.stopTimer();
+    if (!isAutomatic && !this.allQuestionsAnswered()) {
+      this.submitError.set(
+        'Please answer all questions before submitting.'
+      );
+      return;
+    }
+    const attemptId = this.attemptId();
+
+    if (!attemptId) {
+      this.submitError.set('Quiz attempt not found.');
+      return;
+    }
+
+    const answers: SubmitQuizRequest['answers'] =
+      this.questions().map(question => ({
+        questionId: question.id,
+        selectedOptionId: this.selectedAnswers()[question.id] ?? null
+      }));
+
+    const request: SubmitQuizRequest = { answers };
+
+    this.submitting.set(true);
+    this.submitError.set('');
+
+    this.quizService.submitAttempt(attemptId, request).subscribe({
+      next: response => {
+        this.result.set(response);
+        this.submitted.set(true);
+        this.submitting.set(false);
+        this.stopTimer();
+      },
+      error: error => {
+        console.error('Quiz submission failed:', error);
+
+        this.submitError.set(
+          error.error?.message ||
+          'Unable to submit your quiz. Please try again.'
+        );
+
+        this.submitting.set(false);
+      }
+    });
   }
 
   formatTime(): string {
@@ -152,7 +269,7 @@ export class QuizAttempt implements OnInit, OnDestroy {
   }
 
   private stopTimer(): void {
-    if (this.timerId) {
+    if (this.timerId !== undefined) {
       clearInterval(this.timerId);
       this.timerId = undefined;
     }

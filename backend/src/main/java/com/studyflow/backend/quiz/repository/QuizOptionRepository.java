@@ -26,4 +26,9 @@ public interface QuizOptionRepository
 
     // Count correct options for a question.
     long countByQuestionIdAndCorrectTrue(Long questionId);
+
+    // Find the correct option for a question.
+    Optional<QuizOption> findFirstByQuestionIdAndCorrectTrue(
+            Long questionId
+    );
 }

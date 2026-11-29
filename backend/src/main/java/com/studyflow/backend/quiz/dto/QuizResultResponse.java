@@ -25,6 +25,7 @@ public record QuizResultResponse(
             String questionText,
             Long selectedOptionId,
             String selectedOptionText,
+            String correctOptionText,
             boolean correct,
             BigDecimal marksAwarded,
             Integer questionMarks

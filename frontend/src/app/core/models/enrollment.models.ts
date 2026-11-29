@@ -11,6 +11,12 @@ export interface EnrollmentResponse {
   updatedAt: string;
 }
 
+
+export interface RecordLearningActivityRequest {
+  watchedSeconds: number;
+}
+
+
 export interface UpdateLectureProgressRequest {
   lastPositionSeconds: number;
   completed: boolean;

@@ -20,7 +20,6 @@ public record SubmitQuizRequest(
             @Positive(message = "Question ID must be positive")
             Long questionId,
 
-            @NotNull(message = "Selected option ID is required")
             @Positive(message = "Option ID must be positive")
             Long selectedOptionId
     ) {

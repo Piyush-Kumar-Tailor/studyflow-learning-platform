@@ -1,18 +1,21 @@
 
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
-type BookmarkType = 'video' | 'quiz';
+import { BookmarkService } from '../../../core/services/bookmark.service';
+import { LectureBookmark } from '../../../core/models/bookmark.model';
 
 interface SavedLecture {
   id: number;
+  lectureId: number;
   courseId: number;
   title: string;
   courseTitle: string;
   moduleTitle: string;
   duration: string;
-  type: BookmarkType;
+  type: 'video';
   savedDate: string;
 }
 
@@ -23,51 +26,15 @@ interface SavedLecture {
   templateUrl: './bookmarks.html'
 })
 export class Bookmarks {
+
+  private readonly bookmarkService = inject(BookmarkService);
+
   readonly searchQuery = signal('');
   readonly selectedType = signal('all');
 
-  readonly savedLectures = signal<SavedLecture[]>([
-    {
-      id: 1,
-      courseId: 1,
-      title: 'Introduction to Java',
-      courseTitle: 'Complete Java Programming',
-      moduleTitle: 'Module 1: Introduction',
-      duration: '12 min',
-      type: 'video',
-      savedDate: 'Recently saved'
-    },
-    {
-      id: 2,
-      courseId: 1,
-      title: 'Classes and Objects',
-      courseTitle: 'Complete Java Programming',
-      moduleTitle: 'Module 3: Object-Oriented Programming',
-      duration: '25 min',
-      type: 'video',
-      savedDate: 'Recently saved'
-    },
-    {
-      id: 3,
-      courseId: 1,
-      title: 'Module 1 Knowledge Check',
-      courseTitle: 'Complete Java Programming',
-      moduleTitle: 'Module 1: Introduction',
-      duration: '10 min',
-      type: 'quiz',
-      savedDate: 'Recently saved'
-    },
-    {
-      id: 4,
-      courseId: 2,
-      title: 'Understanding Arrays',
-      courseTitle: 'Data Structures & Algorithms',
-      moduleTitle: 'Module 2: Arrays',
-      duration: '18 min',
-      type: 'video',
-      savedDate: 'Recently saved'
-    }
-  ]);
+  readonly savedLectures = signal<SavedLecture[]>([]);
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
 
   readonly filteredBookmarks = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -79,28 +46,126 @@ export class Bookmarks {
         item.courseTitle.toLowerCase().includes(query) ||
         item.moduleTitle.toLowerCase().includes(query);
 
-      const matchesType = type === 'all' || item.type === type;
+      const matchesType = type === 'all' || type === 'video';
 
       return matchesSearch && matchesType;
     });
   });
 
-  readonly videoCount = computed(
-    () => this.savedLectures().filter(item => item.type === 'video').length
-  );
+  readonly videoCount = computed(() => this.savedLectures().length);
 
-  readonly quizCount = computed(
-    () => this.savedLectures().filter(item => item.type === 'quiz').length
-  );
+  // The current bookmark API only supports lecture bookmarks.
+  readonly quizCount = computed(() => 0);
 
-  removeBookmark(id: number): void {
-    this.savedLectures.update(items =>
-      items.filter(item => item.id !== id)
-    );
+  constructor() {
+    this.loadBookmarks();
+  }
+
+  loadBookmarks(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    this.bookmarkService.getMyBookmarks(0, 100)
+      .subscribe({
+        next: (response) => {
+          const bookmarks = response.content
+            .filter(item => item.courseId !== null)
+            .map(item => this.mapBookmark(item));
+
+          this.savedLectures.set(bookmarks);
+          this.isLoading.set(false);
+        },
+        error: (error) => {
+          console.error('Failed to load bookmarks:', error);
+          this.errorMessage.set(
+            'Unable to load your bookmarks. Please try again.'
+          );
+          this.isLoading.set(false);
+        }
+      });
+  }
+
+  private mapBookmark(item: LectureBookmark): SavedLecture {
+    return {
+      id: item.id,
+      lectureId: item.lectureId,
+      courseId: item.courseId!,
+      title: item.lectureTitle,
+      courseTitle: item.courseTitle ?? 'Unknown course',
+      moduleTitle: item.moduleTitle ?? 'Unknown module',
+      duration: this.formatDuration(item.durationSeconds),
+      type: 'video',
+      savedDate: this.formatDate(item.createdAt)
+    };
+  }
+
+  private formatDuration(seconds: number | null): string {
+    if (seconds === null || seconds <= 0) {
+      return 'Duration unavailable';
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return remainingSeconds > 0
+      ? `${minutes} min ${remainingSeconds} sec`
+      : `${minutes} min`;
+  }
+
+  private formatDate(date: string): string {
+    return new Date(date).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  }
+
+  removeBookmark(bookmarkId: number): void {
+    const bookmark = this.savedLectures()
+      .find(item => item.id === bookmarkId);
+
+    if (!bookmark) return;
+
+    this.bookmarkService.removeBookmark(bookmark.lectureId)
+      .subscribe({
+        next: () => {
+          this.savedLectures.update(items =>
+            items.filter(item => item.id !== bookmarkId)
+          );
+        },
+        error: (error) => {
+          console.error('Failed to remove bookmark:', error);
+          this.errorMessage.set('Unable to remove this bookmark.');
+        }
+      });
   }
 
   clearBookmarks(): void {
-    this.savedLectures.set([]);
+    const bookmarks = this.savedLectures();
+
+    if (bookmarks.length === 0) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    forkJoin(
+      bookmarks.map(item =>
+        this.bookmarkService.removeBookmark(item.lectureId)
+      )
+    ).subscribe({
+      next: () => {
+        this.savedLectures.set([]);
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Failed to clear bookmarks:', error);
+        this.errorMessage.set(
+          'Some bookmarks could not be removed. Please refresh the page.'
+        );
+        this.isLoading.set(false);
+        this.loadBookmarks();
+      }
+    });
   }
 
   resetFilters(): void {
