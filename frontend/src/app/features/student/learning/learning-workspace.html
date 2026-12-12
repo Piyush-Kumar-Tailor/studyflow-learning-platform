@@ -411,7 +411,7 @@
                 <div class="completion-icon" [class.completion-icon-done]="selectedLecture()?.completed">
                   {{ selectedLecture()?.completed ? '✓' : '◎' }}
                 </div>
-                
+
                 <div>
                   <p class="text-sm font-bold">
                     {{ selectedLecture()?.completed ? 'Lesson completed!' : 'Finished this lesson?' }}
@@ -492,30 +492,45 @@
         </div>
 
         <div class="p-5 sm:p-7">
+          <input type="text" [ngModel]="noteTitle()" (ngModelChange)="noteTitle.set($event)"
+            placeholder="Enter a title for this note..." maxlength="200"   class="notes-editor mb-3 w-full" />
           <textarea rows="5" [ngModel]="notes()" (ngModelChange)="notes.set($event)"
             placeholder="Write your key takeaways, examples, questions, or important concepts here..."
             class="notes-editor w-full">
             </textarea>
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p class="text-[11px] text-muted">Your notes are currently stored in this session.</p>
-            <button type="button" (click)="saveNote()" [disabled]="!notes().trim()"
+            <p class="text-[11px] text-muted">
+              Your notes are saved to your account and linked to this lecture.
+            </p>
+            <button type="button" (click)="saveNote()"
+              [disabled]="!noteTitle().trim() || !notes().trim() || !selectedLectureId()"
               class="sf-primary-button disabled:cursor-not-allowed disabled:opacity-40">
               + Save note
             </button>
           </div>
 
-          @if (savedNotes().length > 0) {
+          @if (lectureNotes().length > 0) {
           <div class="mt-7 border-t border-border pt-5">
-            <h3 class="text-sm font-bold">Saved notes · {{ savedNotes().length }}</h3>
+            <h3 class="text-sm font-bold">
+              Saved notes · {{ lectureNotes().length }}
+            </h3>
+
             <div class="mt-4 grid gap-3">
-              @for (note of savedNotes(); track $index) {
+              @for (note of lectureNotes(); track note.id) {
               <article class="saved-note">
                 <div class="flex items-center justify-between gap-3">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-primary">NOTE {{ $index + 1 }}</span>
-                  <span class="text-xs text-muted">✦</span>
+                  <span class="text-sm font-bold text-primary">
+                    {{ note.title }}
+                  </span>
+                  <span class="text-xs text-muted">
+                    {{ note.updatedAt | date:'mediumDate' }}
+                  </span>
                 </div>
-                <p class="mt-2 whitespace-pre-wrap text-sm leading-6">{{ note }}</p>
+
+                <p class="mt-2 whitespace-pre-wrap text-sm leading-6">
+                  {{ note.content }}
+                </p>
               </article>
               }
             </div>

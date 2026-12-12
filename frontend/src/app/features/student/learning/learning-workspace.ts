@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
+import { LectureNote } from '../../../core/models/lecture-note.model';
+import { DatePipe } from '@angular/common';
 
 import { CurriculumService } from '../../../core/services/curriculum.service';
 import { LectureResponse } from '../../../core/models/curriculum.models';
@@ -23,6 +25,7 @@ import {
   OnDestroy,
   ViewChild
 } from '@angular/core';
+import { LectureNoteService } from '../../../core/services/lecture-note.service';
 
 interface YouTubePlayer {
   getCurrentTime(): number;
@@ -84,7 +87,7 @@ interface CourseModule {
 @Component({
   selector: 'app-learning-workspace',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DatePipe],
   templateUrl: './learning-workspace.html',
   styleUrl: './learning-workspace.css'
 })
@@ -102,6 +105,7 @@ export class LearningWorkspace implements OnInit, OnDestroy {
   readonly hasNoEnrollments = signal(false);
   readonly courseNotEnrolled = signal(false);
   readonly showCourseLibrary = signal(false);
+  lectureNotes = signal<LectureNote[]>([]);
 
   courseTitle = 'Loading course...';
 
@@ -115,6 +119,8 @@ export class LearningWorkspace implements OnInit, OnDestroy {
   private progressTimer: ReturnType<typeof setInterval> | null = null;
 
   private isSavingPosition = false;
+
+
 
 
   // Learning activity tracking
@@ -144,6 +150,7 @@ export class LearningWorkspace implements OnInit, OnDestroy {
   );
 
   private readonly progressService = inject(EnrollmentProgressService);
+  private readonly lectureNoteService = inject(LectureNoteService);
 
   readonly enrollmentId = signal<number | null>(null);
   readonly enrollmentStatus = signal<string | null>(null);
@@ -165,6 +172,7 @@ export class LearningWorkspace implements OnInit, OnDestroy {
   readonly errorMessage = signal('');
 
   private courseId = 0;
+  noteTitle = signal('');
 
   readonly allLectures = computed(() =>
     this.modules().flatMap(module => module.lectures)
@@ -661,6 +669,18 @@ export class LearningWorkspace implements OnInit, OnDestroy {
     watchedSeconds: number;
   }[] = [];
 
+  private loadLectureNotes(lectureId: number): void {
+    this.lectureNoteService.getNotesForLecture(lectureId).subscribe({
+      next: (notes) => {
+        this.lectureNotes.set(notes);
+      },
+      error: (error) => {
+        console.error('Failed to load lecture notes:', error);
+        this.lectureNotes.set([]);
+      }
+    });
+  }
+
 
   private loadEnrollmentAndProgress(): void {
     this.progressService.getMyEnrollments().subscribe({
@@ -1071,26 +1091,31 @@ export class LearningWorkspace implements OnInit, OnDestroy {
   }
 
   private selectLectureFromRoute(lectureId: number): void {
-    this.prepareLectureChange();
-    const module = this.modules().find(item =>
-      item.lectures.some(lecture => lecture.id === lectureId)
-    );
+  this.prepareLectureChange();
 
-    if (!module) {
-      return;
-    }
+  const module = this.modules().find(item =>
+    item.lectures.some(lecture => lecture.id === lectureId)
+  );
 
-    this.selectedLectureId.set(lectureId);
-    this.expandedModuleId.set(module.id);
-    this.notes.set('');
+  if (!module) {
+    return;
   }
+
+  this.selectedLectureId.set(lectureId);
+  this.expandedModuleId.set(module.id);
+  this.notes.set('');
+  this.noteTitle.set('');
+  this.loadLectureNotes(lectureId);
+}
 
   selectLecture(lectureId: number, moduleId: number): void {
-    this.prepareLectureChange();
-    this.selectedLectureId.set(lectureId);
-    this.expandedModuleId.set(moduleId);
-    this.notes.set('');
-  }
+  this.prepareLectureChange();
+  this.selectedLectureId.set(lectureId);
+  this.expandedModuleId.set(moduleId);
+  this.notes.set('');
+  this.noteTitle.set('');
+  this.loadLectureNotes(lectureId);
+}
 
   toggleModule(moduleId: number): void {
     this.expandedModuleId.update(current =>
@@ -1111,14 +1136,27 @@ export class LearningWorkspace implements OnInit, OnDestroy {
   }
 
   saveNote(): void {
-    const note = this.notes().trim();
+    const title = this.noteTitle().trim();
+    const content = this.notes().trim();
+    const lectureId = this.selectedLectureId();
 
-    if (!note) {
+    if (!title || !content || !lectureId) {
       return;
     }
 
-    this.savedNotes.update(notes => [...notes, note]);
-    this.notes.set('');
+    this.lectureNoteService.createNote(lectureId, {
+      title,
+      content
+    }).subscribe({
+      next: (savedNote) => {
+        this.lectureNotes.update(current => [savedNote, ...current]);
+        this.noteTitle.set('');
+        this.notes.set('');
+      },
+      error: (error) => {
+        console.error('Failed to save note:', error);
+      }
+    });
   }
 
   selectNextLecture(): void {
