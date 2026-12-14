@@ -6,6 +6,7 @@ import com.studyflow.backend.quiz.dto.QuizResultResponse;
 import com.studyflow.backend.quiz.dto.StartQuizAttemptResponse;
 import com.studyflow.backend.quiz.dto.SubmitQuizRequest;
 import com.studyflow.backend.quiz.service.QuizAttemptService;
+import com.studyflow.backend.quiz.dto.RevisionQuestionResponse;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -15,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/quiz-attempts")
@@ -62,6 +65,15 @@ public class QuizAttemptController {
                 attemptId,
                 request
         );
+    }
+
+    @GetMapping("/my/revision-questions")
+    public List<RevisionQuestionResponse> getMyRevisionQuestions(
+            Authentication authentication) {
+
+        AppUser user = getAuthenticatedUser(authentication);
+
+        return quizAttemptService.getMyRevisionQuestions(user.getId());
     }
 
     // -----------------------------------------

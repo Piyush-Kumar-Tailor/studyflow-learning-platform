@@ -9,7 +9,8 @@ import {
   StartQuizAttemptResponse,
   SubmitQuizRequest,
   QuizResultResponse,
-  QuizAttemptSummary
+  QuizAttemptSummary,
+  RevisionQuestion
 } from '../models/quiz.models';
 
 export interface PageResponse<T> {
@@ -100,6 +101,12 @@ export class QuizService {
     return this.http.get<PageResponse<QuizAttemptSummary>>(
       `${this.apiUrl}/quiz-attempts/my`,
       { params }
+    );
+  }
+
+  getMyRevisionQuestions(): Observable<RevisionQuestion[]> {
+    return this.http.get<RevisionQuestion[]>(
+      `${this.apiUrl}/quiz-attempts/my/revision-questions`
     );
   }
 }

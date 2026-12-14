@@ -419,6 +419,44 @@ public class QuizAttemptService {
         );
     }
 
+    public List<RevisionQuestionResponse> getMyRevisionQuestions(Long userId) {
+        return answerRepository
+                .findIncorrectAnswersByUserId(userId, QuizAttemptStatus.SUBMITTED)
+                .stream()
+                .map(answer -> {
+                    QuizAttempt attempt = answer.getAttempt();
+                    Quiz quiz = answer.getQuestion().getQuiz();
+                    QuizOption correctOption = optionRepository
+                            .findFirstByQuestionIdAndCorrectTrue(
+                                    answer.getQuestion().getId()
+                            )
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "Correct option not found for question ID: "
+                                            + answer.getQuestion().getId()
+                            ));
+
+                    return new RevisionQuestionResponse(
+                            attempt.getId(),
+                            quiz.getId(),
+                            quiz.getTitle(),
+                            quiz.getCourse().getId(),
+                            quiz.getCourse().getTitle(),
+                            quiz.getLecture() != null
+                                    ? quiz.getLecture().getId()
+                                    : null,
+                            answer.getQuestion().getId(),
+                            answer.getQuestion().getQuestionText(),
+                            answer.getSelectedOption() != null
+                                    ? answer.getSelectedOption().getOptionText()
+                                    : null,
+                            correctOption.getOptionText(),
+                            answer.isCorrect(),
+                            answer.getSelectedOption() == null
+                    );
+                })
+                .toList();
+    }
+
     public Page<QuizAttemptSummaryResponse> getMyAttempts(
             Long userId,
             int page,

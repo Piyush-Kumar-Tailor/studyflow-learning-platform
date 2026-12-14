@@ -273,6 +273,24 @@
             My Notes
           </a>
 
+          <a routerLink="/student/revision"
+            routerLinkActive="active-link !bg-primary/10 !text-primary !font-semibold before:scale-y-100"
+            (click)="closeMobileMenu()" class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5
+         text-sm font-medium text-muted transition duration-200
+         before:absolute before:bottom-2 before:left-0
+         before:top-2 before:w-1 before:scale-y-0
+         before:rounded-r-full before:bg-primary
+         before:transition-transform before:duration-300
+         hover:bg-surface-secondary hover:text-foreground">
+
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg
+               bg-surface-secondary text-base transition duration-200
+               group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary
+               group-[.active-link]:bg-primary group-[.active-link]:text-white
+               group-[.active-link]:shadow-md group-[.active-link]:shadow-primary/30">↻</span>
+            Revision Center
+          </a>
+
         </div>
       </div>
 

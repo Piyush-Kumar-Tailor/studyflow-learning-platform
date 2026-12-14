@@ -108,5 +108,20 @@ export interface QuizQuestionRequest {
   }[];
 }
 
+export interface RevisionQuestion {
+  attemptId: number;
+  quizId: number;
+  quizTitle: string;
+  courseId: number;
+  courseTitle: string;
+  lectureId: number | null;
+  questionId: number;
+  questionText: string;
+  selectedOptionText: string | null;
+  correctOptionText: string;
+  answeredCorrectly: boolean;
+  unanswered: boolean;
+}
+
 export type CreateQuestionRequest = QuizQuestionRequest;
 export type UpdateQuestionRequest = QuizQuestionRequest;

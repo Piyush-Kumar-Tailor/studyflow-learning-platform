@@ -124,6 +124,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/student/analytics/student-analytics')
             .then(m => m.StudentAnalytics)
+      },
+
+      {
+        path: 'revision',
+        loadComponent: () =>
+          import('./features/student/revision-center/revision-center')
+            .then(m => m.RevisionCenter)
       }
     ]
   },
